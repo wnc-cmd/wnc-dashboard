@@ -1,0 +1,1444 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>WNC · Team Dashboard</title>
+<style>
+  /* ===== WNC 2022 theme =====
+     teal #007F9F · blue #0775CF · yellow-green #BFD05F · green #019C7C
+     light-blue #5EC7E8 · purple #9A84D8 · gold #DFA90D · font Arial          */
+  :root{
+    --teal:#007F9F; --blue:#0775CF; --lime:#BFD05F; --green:#019C7C; --sky:#5EC7E8; --purple:#9A84D8; --gold:#DFA90D; --red:#D9534F;
+    --bg:#eef3f6; --panel:#ffffff; --panel2:#f3f7f9; --text:#16303a; --muted:#64808c; --line:#dde7ec;
+    --accent:var(--teal); --accent-soft:rgba(0,127,159,.10);
+    --shadow:0 1px 2px rgba(0,60,80,.06),0 8px 24px rgba(0,60,80,.07);
+    --c-redmine:var(--purple); --c-mail:var(--blue); --c-itcr:var(--gold); --c-pilot:var(--green);
+    --ok:var(--green); --info:var(--sky); --warn:var(--gold); --bad:var(--red);
+    --radius:16px;
+  }
+  [data-theme="dark"]{
+    --bg:#0b1a21; --panel:#112731; --panel2:#163341; --text:#e6f1f5; --muted:#8fb0bd; --line:#1f4050;
+    --accent:var(--sky); --accent-soft:rgba(94,199,232,.12);
+    --shadow:0 1px 2px rgba(0,0,0,.35),0 8px 24px rgba(0,0,0,.3);
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html{scroll-behavior:smooth}
+  [hidden]{display:none!important}
+  body{font-family:Arial,"Microsoft JhengHei","PingFang TC","Noto Sans TC","Helvetica Neue",sans-serif;background:var(--bg);color:var(--text);font-size:14px;line-height:1.5;-webkit-font-smoothing:antialiased}
+  button,select,input{font:inherit;color:inherit}
+  .wrap{max-width:1400px;margin:0 auto;padding:0 24px 40px}
+
+  /* ================= Banner ================= */
+  .banner{position:relative;overflow:hidden;color:#fff;background:linear-gradient(115deg,#006a86 0%,var(--teal) 45%,var(--blue) 100%)}
+  .banner::before,.banner::after{content:"";position:absolute;pointer-events:none}
+  .banner::before{right:-40px;top:-60px;width:360px;height:360px;background:rgba(255,255,255,.07);clip-path:polygon(100% 0,0 0,100% 100%)}
+  .banner::after{right:150px;top:-60px;width:220px;height:220px;background:rgba(94,199,232,.22);clip-path:polygon(100% 0,0 0,100% 100%)}
+  .tri-bl{position:absolute;left:-30px;bottom:-60px;width:200px;height:200px;background:rgba(191,208,95,.22);clip-path:polygon(0 0,0 100%,100% 100%)}
+  .banner .wrap{position:relative;z-index:1;display:flex;align-items:center;justify-content:space-between;gap:20px;flex-wrap:wrap;padding-top:22px;padding-bottom:26px}
+  .brand{display:flex;align-items:center;gap:16px}
+  .logo-box{height:46px;min-width:46px;padding:0 14px;border-radius:12px;background:#fff;display:grid;place-items:center;box-shadow:0 4px 14px rgba(0,0,0,.18)}
+  .logo-box img{height:28px;display:block}
+  .wordmark{font-weight:900;font-size:20px;letter-spacing:1px;color:var(--teal);display:flex;align-items:center;gap:4px}
+  .wordmark i{display:inline-block;width:0;height:0;border-left:7px solid transparent;border-right:7px solid transparent;border-bottom:12px solid var(--blue)}
+  .brand h1{font-size:22px;font-weight:700;letter-spacing:-.2px}
+  .brand .sub{font-size:13px;opacity:.88;margin-top:2px}
+  .banner-actions{display:flex;gap:8px;align-items:center}
+  .ibtn{display:inline-flex;gap:6px;align-items:center;height:36px;padding:0 14px;border-radius:999px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff;cursor:pointer;font-size:13px;transition:.2s}
+  .ibtn:hover{background:rgba(255,255,255,.25)}
+  .langsel{height:36px;border-radius:999px;border:1px solid rgba(255,255,255,.4);background:rgba(255,255,255,.12);color:#fff;padding:0 10px;font-size:13px;cursor:pointer;font-family:inherit;outline:none}
+  .langsel option{color:#10303b;background:#fff}
+  .badge-sample{background:var(--gold);color:#3b2b00;border-radius:999px;padding:5px 12px;font-size:12px;font-weight:700}
+
+  /* ================= Filter bar ================= */
+  .filterbar{position:sticky;top:0;z-index:20;background:var(--panel);border-bottom:1px solid var(--line);box-shadow:0 4px 14px rgba(0,60,80,.06)}
+  .filterbar .wrap{padding-top:10px;padding-bottom:10px;display:flex;gap:14px 24px;flex-wrap:wrap;align-items:center;justify-content:space-between}
+  .tabs{display:flex;gap:4px;background:var(--panel2);padding:4px;border-radius:12px;flex-wrap:wrap}
+  .tab{border:0;background:transparent;padding:8px 16px;border-radius:9px;cursor:pointer;color:var(--muted);font-weight:700;font-size:13.5px;display:flex;gap:7px;align-items:center;transition:.15s}
+  .tab:hover{color:var(--accent)}
+  .tab.active{background:var(--panel);color:var(--accent);box-shadow:0 1px 4px rgba(0,60,80,.15)}
+  .period{display:flex;align-items:center;gap:6px}
+  .period select{height:36px;border:1px solid var(--line);background:var(--panel);border-radius:10px;padding:0 12px;font-weight:700;cursor:pointer;outline:none}
+  .period select:focus{border-color:var(--accent)}
+  .arrow{width:36px;height:36px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-size:16px;color:var(--muted)}
+  .arrow:hover{border-color:var(--accent);color:var(--accent)}
+  .arrow:disabled{opacity:.35;cursor:default}
+  .range{display:inline-flex;gap:8px;align-items:center;margin-left:6px;padding:4px 8px;border-radius:10px;background:var(--accent-soft)}
+  .range label{display:inline-flex;gap:6px;align-items:center;font-size:12px;font-weight:700;color:var(--accent);text-transform:uppercase;letter-spacing:.3px}
+  .range input{height:30px;border:1px solid var(--line);background:var(--panel);border-radius:8px;padding:0 8px;font-size:13px;color:var(--text);outline:none;font-family:inherit}
+  .range input:focus{border-color:var(--accent)}
+  [data-theme="dark"] .range input{color-scheme:dark}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center;width:100%}
+  .chips .lbl{color:var(--muted);font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-right:4px}
+  .chip{display:inline-flex;align-items:center;gap:7px;border:1px solid var(--line);background:var(--panel);border-radius:999px;padding:3px 12px 3px 4px;cursor:pointer;font-size:13px;transition:.15s}
+  .chip.all{padding-left:13px}
+  .chip:hover{border-color:var(--accent);transform:translateY(-1px)}
+  .chip.active{background:var(--accent);border-color:var(--accent);color:#fff;font-weight:700}
+  [data-theme="dark"] .chip.active{color:#06222c}
+
+  /* ================= Layout ================= */
+  main{padding-top:22px}
+  .pane{display:none;animation:fade .35s}
+  .pane.active{display:block}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+  .grid{display:grid;gap:16px;margin-bottom:16px}
+  .kpis{grid-template-columns:repeat(4,1fr)}
+  .kpis3{grid-template-columns:repeat(3,1fr)}
+  .g2{grid-template-columns:1fr 1fr}
+  .g21{grid-template-columns:2fr 1fr}
+  .g3{grid-template-columns:1fr 1.2fr 1fr}
+  @media(max-width:1100px){.kpis{grid-template-columns:repeat(2,1fr)}.g2,.g21,.g3{grid-template-columns:1fr}}
+  @media(max-width:640px){.kpis,.kpis3{grid-template-columns:1fr}.wrap{padding:0 14px 30px}.brand h1{font-size:18px}}
+  .card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);padding:20px;box-shadow:var(--shadow)}
+  .card h2{font-size:15.5px;font-weight:700;display:flex;align-items:center;gap:9px}
+  .card .hint{color:var(--muted);font-size:12.5px;margin:2px 0 16px}
+  .ico{width:30px;height:30px;border-radius:9px;display:grid;place-items:center;background:var(--accent-soft);color:var(--accent);flex:none}
+  .ico svg{width:17px;height:17px}
+  .note{display:flex;gap:10px;align-items:flex-start;padding:11px 14px;border-radius:12px;background:rgba(223,169,13,.12);border:1px solid rgba(223,169,13,.4);color:var(--text);font-size:13px;margin-bottom:16px}
+  .note b{color:#9a6f00} [data-theme="dark"] .note b{color:var(--gold)}
+
+  /* ================= KPI ================= */
+  .kpi{position:relative;overflow:hidden;transition:.2s;padding:18px 20px}
+  .kpi:hover{transform:translateY(-3px);box-shadow:0 12px 30px rgba(0,60,80,.14)}
+  .kpi::after{content:"";position:absolute;right:-26px;top:-26px;width:90px;height:90px;background:var(--k);opacity:.10;clip-path:polygon(100% 0,0 0,100% 100%)}
+  .kpi .top{display:flex;align-items:center;gap:10px}
+  .kpi .top .ico{background:color-mix(in srgb,var(--k) 15%,transparent);color:var(--k);width:36px;height:36px;border-radius:11px}
+  .kpi .top .ico svg{width:20px;height:20px}
+  .kpi .label{color:var(--muted);font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.4px}
+  .kpi .value{font-size:36px;font-weight:800;letter-spacing:-1px;margin:8px 0 2px;color:var(--text);line-height:1.1}
+  .kpi .value small{font-size:16px;font-weight:700;color:var(--muted);letter-spacing:0}
+  .kpi .foot{display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--muted);flex-wrap:wrap;min-height:22px}
+  .kpi .spark{margin-top:8px;height:30px}
+  .kpi .spark svg{width:100%;height:30px;display:block}
+  .delta{padding:2px 9px;border-radius:999px;font-weight:700;font-size:12px}
+  .delta.up{background:rgba(1,156,124,.14);color:var(--green)}
+  .delta.down{background:rgba(217,83,79,.14);color:var(--red)}
+  .delta.flat{background:var(--panel2);color:var(--muted)}
+  .meter{height:8px;border-radius:99px;background:var(--panel2);overflow:hidden;margin-top:12px}
+  .meter i{display:block;height:100%;border-radius:99px;background:var(--k)}
+
+  /* ================= Insights ================= */
+  .insights{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-bottom:16px}
+  .insight{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--c);font-size:13.5px;box-shadow:var(--shadow)}
+  .insight .em{font-size:20px;line-height:1.2}
+  .insight b{color:var(--c)}
+
+  /* ================= Bars ================= */
+  .bars{display:flex;flex-direction:column;gap:11px}
+  .brow{display:grid;grid-template-columns:170px 1fr 46px;gap:12px;align-items:center}
+  @media(max-width:640px){.brow{grid-template-columns:110px 1fr 36px}}
+  .nm{display:flex;align-items:center;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13.5px;gap:8px}
+  .track{height:16px;background:var(--panel2);border-radius:999px;overflow:hidden;display:flex}
+  .fill{height:100%;border-radius:999px;transition:width .6s cubic-bezier(.2,.8,.2,1);min-width:4px}
+  .brow .v{text-align:right;font-weight:800;font-variant-numeric:tabular-nums}
+  .brow:hover .track{outline:2px solid var(--accent-soft)}
+  .seg{height:100%}
+  .medal{font-size:16px;width:20px;text-align:center;flex:none}
+  .rank{width:20px;text-align:center;color:var(--muted);font-size:12px;font-weight:700;flex:none}
+  .avatar{width:28px;height:28px;border-radius:50%;display:inline-grid;place-items:center;color:#fff;font-size:11px;font-weight:700;flex:none}
+  .legend{display:flex;flex-wrap:wrap;gap:16px;margin-top:16px;font-size:12.5px;color:var(--muted)}
+  .legend span{display:inline-flex;align-items:center;gap:6px}
+  .dot{width:10px;height:10px;border-radius:3px;display:inline-block}
+
+  /* ================= Tables ================= */
+  .tbl-scroll{overflow:auto;max-height:460px;border-radius:12px;border:1px solid var(--line)}
+  table{width:100%;border-collapse:collapse;font-size:13.5px}
+  th,td{padding:10px 13px;text-align:left;border-bottom:1px solid var(--line);white-space:nowrap}
+  th{color:var(--muted);font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.4px;cursor:pointer;user-select:none;position:sticky;top:0;background:var(--panel2);z-index:1}
+  th.ns{cursor:default}
+  th:hover:not(.ns){color:var(--accent)}
+  td.num,th.num{text-align:right;font-variant-numeric:tabular-nums}
+  td.wrapc{white-space:normal;min-width:240px;max-width:420px}
+  tbody tr:hover td{background:var(--accent-soft)}
+  tbody tr:last-child td{border-bottom:0}
+  tr.total td{font-weight:800;background:var(--panel2)}
+  .tag{padding:3px 10px;border-radius:999px;font-size:12px;font-weight:700;display:inline-block;background:var(--panel2);color:var(--muted)}
+  .tag.Done,.tag.Running,.tag.Replied{background:rgba(1,156,124,.14);color:var(--green)}
+  .tag.InProgress,.tag.Scheduled,.tag.Medium{background:rgba(7,117,207,.13);color:var(--blue)}
+  .tag.Open,.tag.WaitingConfirm,.tag.High{background:rgba(223,169,13,.18);color:#a67c00}
+  [data-theme="dark"] .tag.Open,[data-theme="dark"] .tag.WaitingConfirm,[data-theme="dark"] .tag.High{color:var(--gold)}
+  .tag.Waiting{background:rgba(159,179,189,.22);color:#5f7a86}
+  .tag.Overdue,.tag.NoReply,.tag.Critical,.tag.Endingsoon{background:rgba(217,83,79,.14);color:var(--red)}
+  .tag.day{background:rgba(7,117,207,.13);color:var(--blue)}
+  .tag.ot{background:rgba(223,169,13,.18);color:#a67c00}
+  [data-theme="dark"] .tag.ot{color:var(--gold)}
+  .tag.night{background:rgba(154,132,216,.2);color:#7b62c4}
+  [data-theme="dark"] .tag.night{color:#b9a8ee}
+  .unstats{display:flex;gap:10px;flex-wrap:wrap;margin:4px 0 14px}
+  .unstat{background:var(--panel2);border-radius:12px;padding:8px 14px;font-size:13px;display:flex;gap:7px;align-items:baseline;color:var(--muted)}
+  .unstat b{font-size:22px;color:var(--text);font-variant-numeric:tabular-nums}.unstat b.bad{color:var(--bad)}
+  .duty-ppl{display:flex;gap:4px 8px;flex-wrap:wrap;align-items:center}.duty-ppl .p{white-space:nowrap}
+  .duty-ppl .p{display:inline-flex;gap:5px;align-items:center;font-size:12.5px}
+  .onduty{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:9px 14px;border-radius:12px;background:var(--accent-soft);margin-bottom:14px;font-size:13px;font-weight:700}
+  td.cur{background:var(--accent-soft)}
+  .tag.src-to{background:rgba(1,156,124,.14);color:var(--green)}
+  .tag.src-cc{background:var(--panel2);color:var(--muted)}
+  .tag.src-duty{background:rgba(7,117,207,.13);color:var(--blue)}
+  .tag.src-dutyq{background:rgba(223,169,13,.18);color:#a67c00}
+  .grid>.card{min-width:0}
+  .why{font-size:11.5px;color:var(--muted);margin-top:2px;white-space:normal}
+  /* ================= Lesson learn ================= */
+  .ll-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(520px,1fr));gap:16px}
+  .ll-card{border:1px solid var(--line);border-left:5px solid var(--teal);border-radius:14px;padding:16px 18px;background:var(--panel);display:flex;flex-direction:column;gap:10px;min-width:0}
+  .ll-card.t-blocked{border-left-color:#D9534F}.ll-card.t-system{border-left-color:var(--gold)}.ll-card.t-quality{border-left-color:#9A84D8}
+  .ll-head{display:flex;gap:8px;align-items:center;flex-wrap:wrap;font-size:12.5px;color:var(--muted)}
+  .ll-date{font-weight:800;color:var(--text);font-size:13.5px;background:var(--panel2);padding:3px 10px;border-radius:8px}
+  .ll-dn{font-size:11.5px;color:var(--muted)}
+  .ll-card h3{font-size:15.5px;line-height:1.35}
+  .ll-down{display:flex;flex-direction:column;gap:2px;padding:10px 14px;border-radius:12px;background:rgba(217,83,79,.10)}
+  .t-system .ll-down{background:rgba(223,169,13,.14)}.t-quality .ll-down{background:rgba(154,132,216,.14)}
+  .ll-down .k{font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--muted)}
+  .ll-down b{font-size:19px;line-height:1.25}
+  .t-blocked .ll-down b{color:#C0392B}.t-system .ll-down b{color:#A67C00}.t-quality .ll-down b{color:#6f5bb8}
+  .ll-sec .k{display:block;font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:.4px;color:var(--accent);margin-bottom:2px}
+  .ll-sec p{font-size:13.5px;line-height:1.5;white-space:normal}
+  .ll-card details{border-top:1px dashed var(--line);padding-top:8px}
+  .ll-card summary{cursor:pointer;font-weight:700;color:var(--accent);font-size:13px;margin-bottom:8px}
+  .ll-card details .ll-sec{margin-bottom:8px}
+  .ll-meta{font-size:12px;color:var(--muted);display:flex;flex-direction:column;gap:2px;word-break:break-word}
+  .ll-meta .k{font-weight:700}
+  .tag.ll-blocked{background:rgba(217,83,79,.14);color:#C0392B}.tag.ll-system{background:rgba(223,169,13,.18);color:#a67c00}.tag.ll-quality{background:rgba(154,132,216,.2);color:#6f5bb8}
+  @media (max-width:640px){.ll-list{grid-template-columns:1fr}}
+  #llKpis{grid-template-columns:repeat(5,1fr)}@media(max-width:1100px){#llKpis{grid-template-columns:repeat(2,1fr)}}
+  .ll-tbl{table-layout:fixed;width:100%;min-width:1180px}
+  .ll-tbl td{vertical-align:top;font-size:12.8px;line-height:1.45;white-space:normal;word-break:break-word;padding:12px 10px}
+  .ll-tbl tbody tr{border-left:4px solid var(--teal)}
+  .ll-tbl tr.t-blocked td:first-child{box-shadow:inset 4px 0 0 #D9534F}.ll-tbl tr.t-system td:first-child{box-shadow:inset 4px 0 0 var(--gold)}.ll-tbl tr.t-quality td:first-child{box-shadow:inset 4px 0 0 #9A84D8}
+  .ll-tbl .ll-sub{font-size:11.5px;color:var(--muted);margin-top:4px}.ll-tbl .ll-doc{font-size:10.5px;opacity:.8}
+  .ll-tbl .ll-down{margin-bottom:8px;padding:8px 10px}.ll-tbl .ll-down b{font-size:15px}
+  .ll-scroll{max-height:none!important;overflow-x:auto}
+  /* ================= EDI ================= */
+  #ediKpis{grid-template-columns:repeat(6,1fr)}@media(max-width:1250px){#ediKpis{grid-template-columns:repeat(3,1fr)}}@media(max-width:700px){#ediKpis{grid-template-columns:repeat(2,1fr)}}
+  #tblEdiCust tbody tr{cursor:pointer}#tblEdiCust tbody tr.sel{background:var(--accent-soft)}
+  .num.pendv{color:#C0392B;font-weight:800}.num.okv{color:var(--green,#019C7C);font-weight:700}
+  .edi-msg{font-size:12px;line-height:1.4;word-break:break-word;white-space:normal;max-width:480px}
+  .tag.edi-pending{background:rgba(217,83,79,.14);color:#C0392B}.tag.edi-resolved{background:rgba(1,156,124,.14);color:#019C7C}.tag.edi-na{background:var(--panel2);color:var(--muted)}
+  #roKpis{grid-template-columns:repeat(4,1fr)}@media(max-width:1100px){#roKpis{grid-template-columns:repeat(2,1fr)}}
+  .tag.ro-done{background:rgba(1,156,124,.14);color:#019C7C}.tag.ro-open{background:rgba(7,117,207,.13);color:#0775CF}
+  #tblRo td .tag{white-space:nowrap}#tblRo td{font-size:13px;white-space:normal;word-break:break-word}
+  #trKpis{grid-template-columns:repeat(5,1fr)}@media(max-width:1250px){#trKpis{grid-template-columns:repeat(3,1fr)}}@media(max-width:700px){#trKpis{grid-template-columns:repeat(2,1fr)}}
+  .tag.tr-vn{background:rgba(1,156,124,.14);color:#019C7C}.tag.tr-s1{background:rgba(7,117,207,.13);color:#0775CF}.tag.tr-no{background:var(--panel2);color:var(--muted)}
+  #tblTr td{font-size:13px;white-space:normal;word-break:break-word}#tblTr tr.nc{opacity:.55}
+  .tr-stk{display:flex;height:22px;border-radius:6px;overflow:hidden;background:var(--panel2);min-width:8px}.tr-row{display:grid;grid-template-columns:70px 1fr 30px;gap:8px;align-items:center;margin:9px 0;font-size:13px}
+  .tag.Expired,.tag.Noschedule,.tag.Low,.tag.NoNeedReply{background:var(--panel2);color:var(--muted)}
+
+  .toolbar{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}
+  .toolbar .hint{margin:0}
+  .btn{height:36px;padding:0 16px;border-radius:10px;border:1px solid var(--line);background:var(--panel);cursor:pointer;font-weight:700;font-size:13px;display:inline-flex;align-items:center;gap:7px}
+  .btn:hover{border-color:var(--accent);color:var(--accent)}
+  .search{height:36px;min-width:260px;border-radius:10px;border:1px solid var(--line);background:var(--panel);padding:0 12px;outline:none}
+  .search:focus{border-color:var(--accent)}
+  .chk{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);cursor:pointer;font-weight:700}
+  .chk input{width:16px;height:16px;accent-color:var(--accent)}
+  .section-note{display:inline-flex;gap:8px;align-items:center;padding:7px 14px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:12.5px;margin-bottom:16px}
+
+  .chart svg{width:100%;height:auto;display:block}
+  .donut-wrap{display:flex;align-items:center;gap:22px;flex-wrap:wrap;justify-content:center;padding:6px 0}
+  .donut-legend{display:flex;flex-direction:column;gap:10px}
+  .donut-legend span{display:flex;gap:8px;align-items:center}
+  .empty{color:var(--muted);text-align:center;padding:34px 0}
+  .empty .big{font-size:30px;display:block;margin-bottom:6px}
+  td.heat{text-align:center;font-weight:700;font-variant-numeric:tabular-nums;min-width:64px}
+
+  #tip{position:fixed;z-index:99;pointer-events:none;background:#0f2a35;color:#fff;padding:7px 11px;border-radius:9px;font-size:12.5px;box-shadow:0 6px 20px rgba(0,0,0,.3);opacity:0;transition:opacity .12s;max-width:360px;white-space:normal}
+  #tip.on{opacity:1}
+  footer{margin-top:26px;padding-top:16px;border-top:1px solid var(--line);color:var(--muted);font-size:12px;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+  @media print{
+    .filterbar,.banner-actions{display:none}
+    .pane{display:block!important}
+    body{background:#fff}.card{box-shadow:none;break-inside:avoid}
+  }
+
+  /* ================= Action loop: morning meeting · tracking · hours · drill-down · sources ================= */
+  .ac-y{background:#FFE680;color:#7a5b00}.ac-r{background:#F8B4B4;color:#9b1c1c}.ac-g{background:rgba(1,156,124,.16);color:#019C7C}.ac-b{background:rgba(7,117,207,.13);color:#0775CF}.ac-n{background:var(--panel2);color:var(--muted)}
+  [data-theme="dark"] .ac-y{background:rgba(223,169,13,.28);color:#ffd866}[data-theme="dark"] .ac-r{background:rgba(217,83,79,.3);color:#ffb3b0}
+  .tag.lv1{background:rgba(223,169,13,.2);color:#a67c00}.tag.lv2{background:rgba(229,138,60,.25);color:#b35f12}.tag.lv3{background:rgba(217,83,79,.25);color:#b02a26;font-weight:800}
+  .tag.src-redmine{background:rgba(154,132,216,.2);color:#6f5bb8}.tag.src-edi{background:rgba(7,117,207,.13);color:#0775CF}.tag.src-mail{background:rgba(0,127,159,.13);color:#007F9F}.tag.src-itcr{background:rgba(181,101,167,.18);color:#9a4c8c}.tag.src-rollout{background:rgba(223,169,13,.18);color:#a67c00}.tag.src-other{background:var(--panel2);color:var(--muted)}
+  .ac-tbl td{white-space:normal;vertical-align:top}.ac-tbl td.act,.ac-tbl td .tag{white-space:nowrap}.ac-tbl .ttl{font-weight:600;margin-top:3px;max-width:520px}.ac-tbl .ctxl{color:var(--muted);font-size:12px;max-width:520px}
+  .ac-tbl tr.ar-red td:first-child,.ac-tbl tr.ar-red0 td:first-child{box-shadow:inset 4px 0 0 var(--red)}.ac-tbl tr.ar-yellow td:first-child{box-shadow:inset 4px 0 0 var(--gold)}.ac-tbl tr.ar-done td:first-child{box-shadow:inset 4px 0 0 var(--green)}
+  .ac-tbl .itl{color:var(--accent);text-decoration:none}.ac-tbl .itl:hover{text-decoration:underline}
+  .own{display:inline-flex;align-items:center;gap:5px;white-space:nowrap;margin-right:6px}.ownx{color:var(--muted);font-style:italic}
+  .late{color:var(--red)}.strike{text-decoration:line-through;color:var(--muted)}.muted{color:var(--muted)}
+  .btn.sm{height:28px;padding:0 10px;font-size:12px;border-radius:8px;text-decoration:none;color:inherit}.btn.on,.btn.pri{background:var(--accent);color:#fff;border-color:var(--accent)}
+  select.st{min-width:112px;height:30px;font-size:12.5px}
+  .aclegend{display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center;font-size:12.5px;color:var(--muted);margin:0 0 14px}
+  .mt-head{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:14px}.mt-ctl{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+  .filters{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:12px}.filters .search{min-width:140px}
+  .chk{display:inline-flex;align-items:center;gap:6px;font-size:13px;cursor:pointer}
+  .srcline{display:flex;gap:10px;align-items:flex-start;background:var(--panel);border:1px dashed var(--line);border-radius:12px;padding:8px 14px;margin-bottom:12px;font-size:12.5px;color:var(--muted)}
+  .srcline .sl{display:block;margin-bottom:2px}.srcline .sl b{color:var(--text)}.srcline .sld{margin-left:auto;white-space:nowrap;color:var(--accent);font-weight:700;text-decoration:none}
+  .hchart{display:flex;align-items:flex-end;gap:6px;height:260px;padding:14px 4px 0;border-bottom:1px solid var(--line);overflow-x:auto}.ddchart{height:220px}
+  .hcol{flex:1;min-width:26px;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%}.hcol.clk{cursor:pointer}.hcol.clk:hover .hbar{outline:2px solid var(--accent-soft)}
+  .hbar{width:70%;max-width:56px;flex:1;display:flex;flex-direction:column-reverse;justify-content:flex-start;min-height:2px}.hseg{width:100%;min-height:2px}
+  .hv{font-size:11px;font-weight:700;min-height:16px}.hl{font-size:11.5px;color:var(--muted);padding:6px 0;white-space:nowrap}
+  .hlegend{display:flex;gap:14px;flex-wrap:wrap;margin-top:10px;font-size:12.5px}.hlegend .lg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+  .ddcrumb a{color:var(--accent);font-weight:700;text-decoration:none}
+  .rules{display:grid;grid-template-columns:repeat(auto-fit,minmax(320px,1fr));gap:8px}.rule{background:var(--panel2);border-radius:10px;padding:8px 12px;font-size:13px}
+  .acm{position:fixed;inset:0;background:rgba(5,25,35,.55);z-index:9999;display:grid;place-items:center;padding:20px}
+  .acm-box{background:var(--panel);color:var(--text);border-radius:16px;padding:22px 24px;width:min(720px,100%);max-height:90vh;overflow:auto;box-shadow:0 20px 60px rgba(0,0,0,.4)}
+  .acm-box h3{margin:0 0 10px;font-size:17px}.acm-box label{display:block;font-size:12.5px;color:var(--muted);margin:8px 0;font-weight:700}.acm-box label .search,.acm-box label select{display:block;margin-top:4px}
+  .mrow{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:12px}.mfoot{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+  .warnb{background:rgba(217,83,79,.12);color:#b02a26;border-radius:10px;padding:8px 12px;font-size:13px;margin:6px 0}
+  #pane-sources td.wrapc{min-width:170px;max-width:300px}#pane-sources td,#pane-sources th{padding:9px 10px;font-size:13px}
+.itkinds{display:grid;grid-template-columns:repeat(auto-fit,minmax(250px,1fr));gap:14px;margin-bottom:16px}
+.itkind{background:var(--card);border:2px solid transparent;border-radius:16px;padding:14px 16px;cursor:pointer;box-shadow:var(--shadow);text-align:left;color:inherit;font:inherit;transition:.15s}
+.itkind:hover{transform:translateY(-2px)}.itkind.on{border-color:var(--accent);box-shadow:0 0 0 3px rgba(0,127,159,.15)}
+.itkind h3{margin:0 0 4px;font-size:15px}.itkind .sub{color:var(--muted);font-size:12px;margin-bottom:8px}.itkind .nums{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
+.itkind .nums b{display:block;font-size:20px;color:var(--text)}.itkind .nums b.bad{color:var(--bad)}.itkind .nums b.ok{color:var(--ok)}
+.tag.kd-data{background:rgba(0,127,159,.13);color:#007f9f}.tag.kd-dev{background:rgba(154,132,216,.2);color:#6f5bb8}.tag.kd-other{background:rgba(159,179,189,.25);color:#5d7380}
+</style>
+</head>
+<body>
+
+<div class="banner">
+  <div class="tri-bl"></div>
+  <div class="wrap">
+    <div class="brand">
+      <div class="logo-box" title="WNC">
+        <!-- Put logo.png next to index.html to show the real logo; otherwise the WNC wordmark is used -->
+        <img src="logo.png" alt="WNC" onerror="this.replaceWith(Object.assign(document.createElement('div'),{className:'wordmark',innerHTML:'<i></i>WNC'}))">
+      </div>
+      <div>
+        <h1 id="title">Team Dashboard</h1>
+        <div class="sub" id="subtitle"></div>
+      </div>
+    </div>
+    <div class="banner-actions">
+      <span class="badge-sample" id="sampleBadge" hidden>⚠ Sample data</span>
+      <select class="langsel" id="selLang" title="Language"></select>
+      <button class="ibtn" id="btnTheme" title="Switch light / dark theme">🌓 Theme</button>
+      <button class="ibtn" id="btnPrint" title="Print or save as PDF">🖨 Print / PDF</button>
+    </div>
+  </div>
+</div>
+
+<div class="filterbar">
+  <div class="wrap">
+    <div class="tabs" id="tabs">
+      <button class="tab active" data-tab="overview">📊 Overview</button>
+      <button class="tab" data-tab="morning" data-noi18n>☀️ Morning meeting</button>
+      <button class="tab" data-tab="tracking" data-noi18n>⚠ Overdue tracking</button>
+      <button class="tab" data-tab="hours" data-noi18n>⏱ Handling hours</button>
+      <button class="tab" data-tab="drill" data-noi18n>🔎 Drill-down</button>
+      <button class="tab" data-tab="members">👥 Members</button>
+      <button class="tab" data-tab="redmine">🛠️ Redmine</button>
+      <button class="tab" data-tab="itcr">📋 ITCR</button>
+      <button class="tab" data-tab="mail">✉️ Mail</button>
+      <button class="tab" data-tab="pilot">🚀 Pilot Run</button>
+      <button class="tab" data-tab="rollout">🚢 Roll-out</button>
+      <button class="tab" data-tab="edi">📤 EDI</button>
+      <button class="tab" data-tab="training">🎓 Training</button>
+      <button class="tab" data-tab="lesson">📚 Lesson Learn</button>
+      <button class="tab" data-tab="sources" data-noi18n>🗂 Sources & PIC</button>
+    </div>
+    <div class="period">
+      <button class="arrow" id="prevP" title="Previous period">‹</button>
+      <select id="selPeriod" title="Reporting period"></select>
+      <button class="arrow" id="nextP" title="Next period">›</button>
+      <span class="range" id="rangeBox" hidden>
+        <label>From <input type="date" id="dFrom"></label>
+        <label>To <input type="date" id="dTo"></label>
+      </span>
+    </div>
+    <div class="chips" id="chips"></div>
+  </div>
+</div>
+
+<div class="wrap">
+<main>
+
+  <!-- ======================= OVERVIEW ======================= -->
+  <section class="pane active" id="pane-overview">
+    <div class="grid kpis" id="kpis"></div>
+    <div class="insights" id="insights"></div>
+    <div class="grid g21">
+      <div class="card chart">
+        <h2><span class="ico" id="icoTrend"></span>Activity trend</h2>
+        <div class="hint" id="trendHint"></div>
+        <div id="trend"></div>
+        <div class="legend" id="trendLegend"></div>
+      </div>
+      <div class="card">
+        <h2><span class="ico" id="icoDonut"></span>ITCR status</h2>
+        <div class="hint">Status breakdown of the requests shown</div>
+        <div class="donut-wrap" id="donut"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="toolbar">
+        <div>
+          <h2><span class="ico" id="icoTable"></span>Member summary</h2>
+          <div class="hint">Click a column header to sort</div>
+        </div>
+        <button class="btn" id="btnCsv">⬇ Export CSV</button>
+      </div>
+      <div class="tbl-scroll"><table id="tblMembers"></table></div>
+    </div>
+  </section>
+
+  <!-- ======================= MEMBERS ======================= -->
+  <section class="pane" id="pane-members">
+    <div class="grid g2">
+      <div class="card">
+        <h2><span class="ico" id="icoRm"></span>Redmine — Issues</h2>
+        <div class="hint" id="rmHint"></div>
+        <div class="bars" id="barsRedmine"></div>
+        <div class="legend">
+          <span><i class="dot" style="background:var(--ok)"></i>Closed</span>
+          <span><i class="dot" style="background:var(--info)"></i>In Progress</span>
+        </div>
+      </div>
+      <div class="card">
+        <h2><span class="ico" id="icoMl"></span>Mail — Replied</h2>
+        <div class="hint">Number of mails each member replied to in the period</div>
+        <div class="bars" id="barsMail"></div>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <h2><span class="ico" id="icoIt"></span>ITCR — Work requests by owner</h2>
+      <div class="hint">See the Redmine and ITCR tabs for the full detail of each source.</div>
+      <div class="bars" id="barsItcr2"></div>
+      <div class="legend">
+        <span><i class="dot" style="background:var(--ok)"></i>Done (Close)</span>
+        <span><i class="dot" style="background:var(--info)"></i>In Progress (PG / SIT / UAT)</span>
+        <span><i class="dot" style="background:var(--warn)"></i>Open (SA/SD / RA)</span>
+        <span><i class="dot" style="background:var(--bad)"></i>Overdue</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= REDMINE ======================= -->
+  <section class="pane" id="pane-redmine">
+    <div class="grid kpis" id="rmKpis"></div>
+    <div class="grid g21">
+      <div class="card chart">
+        <h2><span class="ico" id="icoRt"></span>Redmine issues over time</h2>
+        <div class="hint" id="rmTrendHint"></div>
+        <div id="rmTrend"></div>
+      </div>
+      <div class="card">
+        <h2><span class="ico" id="icoRd"></span>Issue status</h2>
+        <div class="hint">Closed / Resolved vs still In Progress</div>
+        <div class="donut-wrap" id="rmDonut"></div>
+      </div>
+    </div>
+    <div class="grid g21">
+      <div class="card">
+        <h2><span class="ico" id="icoRx"></span>Redmine issues per member per month</h2>
+        <div class="hint">All months since 2026-06-01 (member filter applies, period filter does not). Darker = more issues.</div>
+        <div class="tbl-scroll"><table id="tblRmMatrix"></table></div>
+      </div>
+      <div class="card">
+        <h2><span class="ico" id="icoRc"></span>Redmine issues by category</h2>
+        <div class="hint">Grouped by the [tag] in the subject — current period</div>
+        <div class="bars" id="barsCat"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="toolbar">
+        <div><h2><span class="ico" id="icoRl"></span>Issue list</h2><div class="hint" id="rmListHint"></div></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <select class="search" id="rmStatus" style="min-width:150px"><option value="open">Open only (In Progress)</option><option value="closed">Closed only</option><option value="all">All issues</option></select>
+          <input type="search" class="search" id="rmSearch" placeholder="🔍 Search #, subject, category...">
+        </div>
+      </div>
+      <div class="tbl-scroll"><table id="tblRmList"></table></div>
+      <div style="margin-top:12px;text-align:center"><button class="btn" id="btnMoreRm" hidden>Show more</button></div>
+    </div>
+  </section>
+
+  <!-- ======================= ITCR ======================= -->
+  <section class="pane" id="pane-itcr">
+    <div class="itkinds" id="itKinds"></div>
+    <div class="grid kpis" id="itKpis"></div>
+    <div class="grid g2">
+      <div class="card">
+        <h2><span class="ico" id="icoItD"></span>ITCR status</h2>
+        <div class="hint">Status breakdown of the requests shown (created in the period + open backlog)</div>
+        <div class="donut-wrap" id="itDonut"></div>
+      </div>
+      <div class="card">
+        <h2><span class="ico" id="icoItS"></span>By workflow stage</h2>
+        <div class="hint">Current stage of each request: SA/SD → RA → PG → SIT → UAT → Close</div>
+        <div class="bars" id="barsStage"></div>
+      </div>
+    </div>
+    <div class="grid g2">
+      <div class="card">
+        <h2><span class="ico" id="icoIt3"></span>ITCR — Work requests by owner</h2>
+        <div class="hint">Owner = developer, else pending handler, else responsible person. “Overdue” = not closed and past the expected date.</div>
+        <div class="bars" id="barsItcr"></div>
+        <div class="legend">
+          <span><i class="dot" style="background:var(--ok)"></i>Done (Close)</span>
+          <span><i class="dot" style="background:var(--info)"></i>In Progress (PG / SIT / UAT)</span>
+          <span><i class="dot" style="background:var(--warn)"></i>Open (SA/SD / RA)</span>
+          <span><i class="dot" style="background:var(--bad)"></i>Overdue</span>
+        </div>
+      </div>
+      <div class="card">
+        <h2><span class="ico" id="icoItP"></span>By priority and type</h2>
+        <div class="hint">Priority (級別) and change type (異動類型)</div>
+        <div class="bars" id="barsPrio"></div>
+        <div style="height:14px"></div>
+        <div class="bars" id="barsType"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="toolbar">
+        <div><h2><span class="ico" id="icoItList"></span>ITCR request list</h2><div class="hint" id="itcrListHint"></div></div>
+        <label class="chk"><input type="checkbox" id="chkClosed"> Include closed requests</label>
+      </div>
+      <div class="tbl-scroll"><table id="tblItcr"></table></div>
+    </div>
+  </section>
+
+  <!-- ======================= MAIL ======================= -->
+  <section class="pane" id="pane-mail">
+    <div class="note" id="mailNote"></div>
+    <div class="grid kpis" id="mailKpis"></div>
+    <div class="grid g21">
+      <div class="card">
+        <h2><span class="ico" id="icoUn"></span>Mails waiting for a reply</h2>
+        <div class="hint">Mails nobody has replied to yet. Assignment order: ① mails addressed directly (To) to team members → those members; ② mails sent to the SFCS Duty mailbox (V2SFCS.MIS) without naming anyone, or to the whole team → the people on duty when the mail arrived (Day shift 08:00–17:30 · OT 17:30–20:00 Mon–Sat · Night shift 20:00–08:00; Sunday OT hours count as Night). Thank-you / acknowledgement mails are ignored.</div>
+        <div class="hint">Each flagged mail was checked inside its whole mail loop (earlier and later messages, who replied, thanks, forwards, other recipients). Only mails where the team still owes an answer are counted; the others are kept for audit — tick the box to see them with the reason.</div>
+        <div class="hint" id="unHint" style="font-weight:700"></div>
+        <label class="chk" style="margin-bottom:10px"><input type="checkbox" id="chkUnAll"> <span>Show mails reviewed as not needing a reply</span><span id="chkUnAllN"></span></label>
+        <div class="unstats" id="unStats"></div>
+        <div class="tbl-scroll"><table id="tblUnrep"></table></div>
+        <div style="margin-top:12px;text-align:center"><button class="btn" id="btnMoreUn" hidden>Show more</button></div>
+        <div class="hint" style="margin-top:12px">Recipients (To / Cc) were read from the Outlook mailbox. Mails that exist only in the shared Duty mailbox and not in Ben’s mailbox have unknown recipients, so they are assigned to the people on duty (marked “recipients unknown”).</div>
+      </div>
+      <div class="card">
+        <h2><span class="ico" id="icoUn2"></span>Unreplied mails</h2>
+        <div class="hint" id="unBarsHint"></div>
+        <div class="bars" id="barsUnrep"></div>
+        <div class="legend">
+          <span><i class="dot" style="background:var(--info)"></i>Day shift</span>
+          <span><i class="dot" style="background:var(--warn)"></i>OT</span>
+          <span><i class="dot" style="background:#9A84D8"></i>Night shift</span>
+        </div>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <div class="toolbar">
+        <div><h2><span class="ico" id="icoRo"></span>Duty roster</h2><div class="hint">Source: DUTYMEMBER(2025_2026).xlsx — a week runs Sunday → Saturday</div></div>
+        <select class="search" id="selWeek" style="min-width:250px"></select>
+      </div>
+      <div class="onduty" id="onDuty"></div>
+      <div class="tbl-scroll"><table id="tblRoster"></table></div>
+    </div>
+    <div class="grid g21">
+      <div class="card">
+        <h2><span class="ico" id="icoAct"></span>Mail activity by member</h2>
+        <div class="hint">Every mail sent by the member in the selected period. “Automail threads” = replies / forwards about automail problems exchanged with other units (EDI.Loader results, VIVINT checks, …).</div>
+        <div class="tbl-scroll"><table id="tblMailAct"></table></div>
+      </div>
+      <div class="card">
+        <h2><span class="ico" id="icoAm"></span>Automail problem threads by system</h2>
+        <div class="hint">Mails about automail issues handled with other units — selected period</div>
+        <div class="bars" id="barsAuto"></div>
+      </div>
+    </div>
+    <div class="card" style="margin-bottom:16px">
+      <div class="toolbar">
+        <div><h2><span class="ico" id="icoMx"></span>Replies per member per month</h2>
+        <div class="hint">All months since the start date (not affected by the period filter). Darker = more replies.</div></div>
+      </div>
+      <div class="tbl-scroll"><table id="tblMatrix"></table></div>
+    </div>
+    <div class="grid g21">
+      <div class="card">
+        <h2><span class="ico" id="icoDuty"></span>SFCS Duty mailbox — 24h reply tracking</h2>
+        <div class="hint" id="dutyHint"></div>
+        <div class="tbl-scroll"><table id="tblDuty"></table></div>
+      </div>
+      <div class="card">
+        <h2><span class="ico" id="icoDuty2"></span>Duty mailbox status</h2>
+        <div class="hint">Snapshot from DailyReport.xlsx</div>
+        <div class="donut-wrap" id="dutyDonut"></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ======================= PILOT RUN ======================= -->
+  <section class="pane" id="pane-pilot">
+    <span class="section-note">🏭 Department-wide figures — not affected by the member filter</span>
+    <div class="grid kpis" id="pilotKpis"></div>
+    <div class="grid g21">
+      <div class="card chart">
+        <h2><span class="ico" id="icoPc"></span>Pilot programs released over time</h2>
+        <div class="hint" id="pilotHint"></div>
+        <div id="pilotChart"></div>
+      </div>
+      <div class="card">
+        <h2><span class="ico" id="icoCu"></span>By application</h2>
+        <div class="hint">Workstations in pilot, programs released in the period</div>
+        <div class="bars" id="barsApp"></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="toolbar">
+        <div><h2><span class="ico" id="icoPl"></span>Pilot run list</h2>
+        <div class="hint">One row = one pilot build (application + pilot build name). Release date = latest of registration date and start time.</div></div>
+        <input type="search" class="search" id="pilotSearch" placeholder="🔍 Search application, build, description...">
+      </div>
+      <div class="tbl-scroll"><table id="tblPilot"></table></div>
+      <div style="margin-top:12px;text-align:center"><button class="btn" id="btnMorePilot" hidden>Show more</button></div>
+    </div>
+  </section>
+
+  <section class="pane" id="pane-rollout">
+    <span class="section-note">🚢 Roll-out issues from Redmine — department-wide, not affected by the period / member filters</span>
+    <div class="hint" id="roSrc" style="margin-bottom:12px"></div>
+    <div class="grid kpis" id="roKpis"></div>
+    <div class="grid g21">
+      <div class="card">
+        <div class="toolbar">
+          <div><h2><span class="ico" id="icoRo1"></span>Roll-out list</h2>
+          <div class="hint">PIC = issue author in Redmine. Completed date is blank while the roll-out is not completed.</div></div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap">
+            <select class="search" id="roStatus" style="min-width:170px"><option value="all">All statuses</option><option value="open">Not completed</option><option value="done">Completed</option></select>
+            <input type="search" class="search" id="roSearch" placeholder="🔍 Search title, PIC...">
+          </div>
+        </div>
+        <div class="tbl-scroll" style="max-height:none"><table id="tblRo"></table></div>
+      </div>
+      <div class="card">
+        <h2><span class="ico" id="icoRo2"></span>Completion rate</h2>
+        <div class="hint">Completed / not completed / total</div>
+        <div class="donut-wrap" id="roDonut"></div>
+        <div id="roPie" style="margin-top:10px"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pane" id="pane-edi">
+    <span class="section-note">📤 EDI sent to customers — department-wide, not affected by the period / member filters</span>
+    <div class="hint" id="ediSrc" style="margin-bottom:12px"></div>
+    <div class="grid kpis" id="ediKpis"></div>
+    <div class="grid g21">
+      <div class="card">
+        <h2><span class="ico" id="icoEd1"></span>EDI by customer</h2>
+        <div class="hint">Click a customer row to filter the lists below. Pending = DN / MO that failed in the automail and has no successful send in the log file.</div>
+        <div class="tbl-scroll" style="max-height:none"><table id="tblEdiCust"></table></div>
+      </div>
+      <div class="card">
+        <h2><span class="ico" id="icoEd2"></span>Failure causes</h2>
+        <div class="hint">Cause reported by the automail (unique DN / MO)</div>
+        <div class="tbl-scroll" style="max-height:760px"><table id="tblEdiCause" style="min-width:560px"></table></div>
+      </div>
+    </div>
+    <div class="grid g2">
+      <div class="card">
+        <h2><span class="ico" id="icoEd3"></span>DN sent per month</h2>
+        <div class="hint">Unique DN sent successfully (log file), all customers</div>
+        <div class="bars" id="barsEdiMonth"></div>
+      </div>
+      <div class="card">
+        <h2><span class="ico" id="icoEd4"></span>Successful DN found in Outlook but missing in the log file</h2>
+        <div class="hint">Customers that are not in 20261201.xlsx — added from the automail success rows</div>
+        <div class="tbl-scroll" style="max-height:330px"><table id="tblEdiMiss"></table></div>
+      </div>
+    </div>
+    <div class="card">
+      <div class="toolbar">
+        <div><h2><span class="ico" id="icoEd5"></span>DN / MO with errors</h2>
+        <div class="hint">One row = one DN / MO + error message (repeats merged). Newest first.</div></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <select class="search" id="ediStatus" style="min-width:170px"><option value="pending">Pending only</option><option value="resolved">Resolved (later sent OK)</option><option value="all">All</option></select>
+          <input type="search" class="search" id="ediSearch" placeholder="🔍 Search customer, DN, MO, message...">
+        </div>
+      </div>
+      <div class="tbl-scroll"><table id="tblEdiFail"></table></div>
+      <div style="margin-top:12px;text-align:center"><button class="btn" id="btnMoreEdi" hidden>Show more</button></div>
+    </div>
+  </section>
+
+  <section class="pane" id="pane-training">
+    <span class="section-note">🎓 Training sessions 2026 — internal VN (hosted by Mark) vs S1 / TW training VN staff · not affected by the period / member filters</span>
+    <div class="hint" id="trSrc" style="margin-bottom:12px"></div>
+    <div class="grid kpis" id="trKpis"></div>
+    <div class="grid g3">
+      <div class="card"><h2><span class="ico" id="icoTr1"></span>Internal VN vs S1 (TW)</h2><div class="hint">Share of sessions</div><div class="donut-wrap" id="trDonut"></div></div>
+      <div class="card"><h2><span class="ico" id="icoTr2"></span>Sessions per month</h2><div class="hint">Internal VN and S1 (TW)</div><div id="trMonth"></div></div>
+      <div class="card"><h2><span class="ico" id="icoTr3"></span>By host</h2><div class="hint">Number of sessions per host</div><div class="bars" id="trHost"></div></div>
+    </div>
+    <div class="card">
+      <div class="toolbar">
+        <div><h2><span class="ico" id="icoTr4"></span>Training sessions</h2>
+        <div class="hint">Internal VN = sessions hosted by Mark Ruan. All other sessions are trained by S1 (TW). Newest first.</div></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center">
+          <select class="search" id="trType" style="min-width:170px"><option value="all">All types</option><option value="vn">Internal VN</option><option value="s1">S1 (TW)</option></select>
+          <label style="font-size:13px;display:flex;gap:6px;align-items:center"><input type="checkbox" id="trGen" checked> <span>Include general company-wide sessions</span></label>
+          <input type="search" class="search" id="trSearch" placeholder="🔍 Search topic, host, attendee...">
+        </div>
+      </div>
+      <div class="tbl-scroll" style="max-height:none"><table id="tblTr"></table></div>
+      <div class="hint" id="trNote" style="margin-top:10px"></div>
+    </div>
+  </section>
+
+  <section class="pane" id="pane-lesson">
+    <span class="section-note">📚 Production-impact incidents from the lesson-learn files — not affected by the period / member filters</span>
+    <div class="grid kpis" id="llKpis"></div>
+    <div class="card">
+      <div class="toolbar">
+        <div><h2><span class="ico" id="icoLl"></span>Lesson learn list</h2>
+        <div class="hint">One row = one incident (newest first). Impact shows how long production / the system was stopped when the file states it.</div></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <select class="search" id="llType" style="min-width:210px"><option value="all">All impact types</option><option value="blocked">Production blocked</option><option value="system">System / monitoring down</option><option value="quality">Quality / customer data</option></select>
+          <input type="search" class="search" id="llSearch" placeholder="🔍 Search incident, system, owner...">
+        </div>
+      </div>
+      <div class="tbl-scroll ll-scroll"><table id="llList" class="ll-tbl"></table></div>
+    </div>
+  </section>
+
+  <section class="pane" id="pane-morning" data-noi18n></section>
+  <section class="pane" id="pane-tracking" data-noi18n></section>
+  <section class="pane" id="pane-hours" data-noi18n></section>
+  <section class="pane" id="pane-drill" data-noi18n></section>
+  <section class="pane" id="pane-sources" data-noi18n></section>
+
+
+  <footer>
+    <span id="footer"></span>
+    <span>□ General &nbsp;■ Confidential &nbsp;□ Secret &nbsp;□ Top Secret</span>
+  </footer>
+</main>
+</div>
+<div id="tip"></div>
+
+<script>window.__initHash=location.hash.slice(1);</script>
+<script src="data.js"></script>
+<script src="tracker.js"></script>
+<script src="i18n_actions.js"></script>
+<script src="lessons.js"></script>
+<script src="training.js"></script>
+<script src="rollout.js"></script>
+<script src="edi_data.js"></script>
+<script src="lessons_i18n.js"></script>
+<script src="excel_data.js"></script>
+<script src="i18n.js"></script>
+<script>
+/* ====================== Utilities ====================== */
+const D = window.DASHBOARD_DATA || {meta:{},members:[],redmine:[],mail:[],itcr:[],pilotrun:[],duty:[]};
+D.duty = D.duty || [];
+const $ = s => document.querySelector(s);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const pad = n => String(n).padStart(2,"0");
+const ymd = d => `${d.getFullYear()}-${pad(d.getMonth()+1)}-${pad(d.getDate())}`;
+const dataMax = [...D.mail.map(r=>r.date),...D.pilotrun.map(r=>(r.created||"").slice(0,10))].filter(Boolean).sort().pop() || "";
+const todayStr = (()=>{ const t=ymd(new Date()); return t>dataMax?t:dataMax; })();   // never earlier than the newest data
+const PALETTE = ["#007F9F","#0775CF","#019C7C","#DFA90D","#9A84D8","#5EC7E8","#BFD05F","#D9534F","#7A8B99","#E58A3C","#2E8B57","#B565A7","#4F6D7A"];
+const colorOf = {}; D.members.forEach((m,i)=>colorOf[m.id]=PALETTE[i%PALETTE.length]);
+const nameOf = id => (D.members.find(m=>m.id===id)||{name:id}).name;
+const initials = n => n.split(/\s+/).slice(0,2).map(w=>w[0]).join("").toUpperCase();
+const state = { unrAll:false, unrLimit:12, week:null, rmLimit:15, tab:"overview", period:"", member:"all", pilotLimit:12, sortKey:"mail", sortDir:-1, showClosed:false, itKind:"all" };
+const MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const monthLabel = ym => ym==="all" ? "All time" : `${MONTHS[+ym.slice(5)-1]} ${ym.slice(0,4)}`;
+/* A period is one of:  "YYYY-MM" (month) · "all" · "YYYY-MM-DD..YYYY-MM-DD" (custom range) */
+const isRange = p => p.includes("..");
+const rangeOf = p => p==="all" ? ["0000-00-00","9999-99-99"] : isRange(p) ? p.split("..") : [p+"-01",p+"-31"];
+const dayLabel = d => `${MONTHS[+d.slice(5,7)-1]} ${+d.slice(8,10)}, ${d.slice(0,4)}`;
+const periodLabel = p => isRange(p) ? (()=>{const [a,b]=p.split(".."); return a===b?dayLabel(a):`${dayLabel(a)} – ${dayLabel(b)}`;})() : monthLabel(p);
+const daysBetween = (a,b)=> Math.round((new Date(b+"T00:00:00")-new Date(a+"T00:00:00"))/864e5);
+const tagCls = s => String(s).replace(/[^A-Za-z]/g,"");
+const addDays = (ds,n)=>{ const d=new Date(ds+"T00:00:00"); d.setDate(d.getDate()+n); return ymd(d); };
+
+const I = {
+  redmine:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>',
+  mail:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="M22 7l-10 6L2 7"/></svg>',
+  itcr:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"/><rect x="8" y="2" width="8" height="4" rx="1"/><path d="M9 13h6M9 17h4"/></svg>',
+  pilot:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4.5 16.5c-1.5 1.3-2 5-2 5s3.7-.5 5-2c.7-.8.7-2.1-.1-2.9a2.2 2.2 0 0 0-2.9-.1z"/><path d="M12 15l-3-3a22 22 0 0 1 2-3.9A12.9 12.9 0 0 1 22 2c0 2.7-.8 7.5-6 11a22 22 0 0 1-4 2z"/><path d="M9 12H4s.6-3 2-4c1.6-1.1 5 0 5 0M12 15v5s3-.6 4-2c1.1-1.6 0-5 0-5"/></svg>',
+  trend:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg>',
+  pie:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12A9 9 0 1 1 12 3v9z"/><path d="M15 3.5A9 9 0 0 1 20.5 9H15z"/></svg>',
+  table:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M3 10h18M9 4v16"/></svg>',
+  users:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 0 0-3-3.9M16 3.1a4 4 0 0 1 0 7.8"/></svg>',
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M8 12l3 3 5-6"/></svg>',
+  clock:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 6v6l4 2"/></svg>',
+  server:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="8" rx="2"/><rect x="2" y="13" width="20" height="8" rx="2"/><path d="M6 7h.01M6 17h.01"/></svg>'
+};
+[["icoTrend","trend"],["icoDonut","pie"],["icoTable","table"],["icoRm","redmine"],["icoMl","mail"],["icoIt","itcr"],["icoItList","table"],
+ ["icoMx","table"],["icoRt","trend"],["icoRd","pie"],["icoRl","table"],["icoItD","pie"],["icoItS","itcr"],["icoIt3","itcr"],["icoItP","table"],["icoAct","table"],["icoAm","server"],["icoRx","table"],["icoRc","pie"],["icoDuty","mail"],["icoDuty2","pie"],["icoUn","mail"],["icoUn2","users"],["icoRo","clock"],["icoPc","pilot"],["icoCu","server"],["icoPl","table"],["icoLl","table"],["icoTr1","pie"],["icoTr2","trend"],["icoTr3","users"],["icoTr4","table"],["icoRo1","table"],["icoRo2","pie"],["icoEd1","table"],["icoEd2","pie"],["icoEd3","trend"],["icoEd4","mail"],["icoEd5","table"]].forEach(([id,k])=>{ $("#"+id).innerHTML=I[k]; });
+
+const monthsOf = () => {
+  const s = new Set();
+  [D.redmine,D.mail,D.itcr,D.pilotrun].forEach(arr => arr.forEach(r => { const d=(r.date||r.created||"").slice(0,10); if(d) s.add(d.slice(0,7)); }));
+  return [...s].sort();
+};
+const prevMonth = ym => { let [y,m]=ym.split("-").map(Number); m--; if(!m){m=12;y--;} return `${y}-${pad(m)}`; };
+const inPeriod = (d, p) => { if(!d) return false; const [a,b]=rangeOf(p), x=d.slice(0,10); return x>=a && x<=b; };
+const prevPeriod = p => { if(!isRange(p)) return prevMonth(p); const [a,b]=p.split(".."), n=daysBetween(a,b)+1; const pb=addDays(a,-1); return addDays(pb,-(n-1))+".."+pb; };
+const weekStart = ds => { const d=new Date(ds+"T00:00:00"); const k=(d.getDay()+6)%7; d.setDate(d.getDate()-k); return ymd(d); };
+const MONTH_LIST=[];
+const redmineIsSnapshot = !!D.meta.redmineSnapshot;
+const isClosed = r => r.status==="Closed" || r.status==="Resolved";
+
+/* ====================== Pilot groups ====================== */
+function buildPilotGroups(){
+  const g={};
+  D.pilotrun.forEach(r=>{ const k=r.app+"|"+r.pilotApp; (g[k]=g[k]||{app:r.app,pilotApp:r.pilotApp,rows:[]}).rows.push(r); });
+  return Object.values(g).map(o=>{
+    const eff = r => { const c=(r.created||"").slice(0,10), s=(r.start||"").slice(0,10); return s&&s>c?s:c; };
+    o.date = o.rows.map(eff).sort()[0];
+    o.ws   = new Set(o.rows.map(r=>r.ip).filter(Boolean)).size;
+    const starts=o.rows.map(r=>r.start).filter(Boolean).sort(), ends=o.rows.map(r=>r.end).filter(Boolean).sort();
+    o.start=starts[0]||""; o.end=ends[ends.length-1]||"";
+    o.desc=(o.rows.find(r=>r.desc)||{}).desc||"";
+    const s=o.start.slice(0,10), e=o.end.slice(0,10);
+    if(!s&&!e) o.status="No schedule";
+    else if(s>todayStr) o.status="Scheduled";
+    else if(e&&e<todayStr) o.status="Expired";
+    else if(e&&e<=addDays(todayStr,7)) o.status="Ending soon";
+    else o.status="Running";
+    return o;
+  });
+}
+const PILOT = buildPilotGroups();
+
+/* ====================== Data scope ====================== */
+function scope(period, uptoDay){
+  const mem = state.member;
+  const okM = r => mem==="all" || r.member===mem;
+  const inP = (d,p)=> inPeriod(d,p) && (!uptoDay || +d.slice(8,10)<=uptoDay);
+  return {
+    redmine: D.redmine.filter(r=>okM(r)&&inP(r.date,period)),
+    mail:    D.mail.filter(r=>okM(r)&&inP(r.date,period)&&(r.type||"reply")==="reply"),
+    mailAll: D.mail.filter(r=>okM(r)&&inP(r.date,period)&&(r.type||"reply")!=="auto"),
+    mailAuto:D.mail.filter(r=>okM(r)&&inP(r.date,period)&&r.type==="auto"),
+    itcr:    D.itcr.filter(r=>r.member&&okM(r)&&(inPeriod(r.created,period)||r.status!=="Done"))
+                   .map(r=>({...r, _st: r.status!=="Done" && r.status!=="Waiting" && r.due && r.due<todayStr ? "Overdue" : r.status})),
+    pilot:   PILOT.filter(g=>inP(g.date,period))
+  };
+}
+const countBy = (arr,key) => arr.reduce((o,r)=>(o[r[key]]=(o[r[key]]||0)+1,o),{});
+const visibleMembers = () => state.member==="all" ? D.members : D.members.filter(m=>m.id===state.member);
+
+/* ====================== UI components ====================== */
+function delta(cur, prev){
+  if(prev==null) return "";
+  const diff = cur-prev; if(!diff) return `<span class="delta flat">= prev. period</span>`;
+  const pct = prev ? Math.round(Math.abs(diff)/prev*100)+"%" : "new";
+  return `<span class="delta ${diff>0?"up":"down"}">${diff>0?"▲":"▼"} ${pct}</span>`;
+}
+function spark(vals,color){
+  if(vals.length<2) return "";
+  const W=200,H=30,max=Math.max(1,...vals);
+  const pts=vals.map((v,i)=>`${(i/(vals.length-1))*W},${H-3-(v/max)*(H-8)}`);
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none"><polygon points="0,${H} ${pts.join(" ")} ${W},${H}" fill="${color}" opacity=".12"/><polyline points="${pts.join(" ")}" fill="none" stroke="${color}" stroke-width="2" vector-effect="non-scaling-stroke" stroke-linejoin="round"/></svg>`;
+}
+function kpiCard({label,value,color,icon,foot,extra}){
+  return `<div class="card kpi" style="--k:${color}"><div class="top"><span class="ico">${I[icon]}</span><span class="label">${label}</span></div>
+    <div class="value">${value}</div><div class="foot">${foot||""}</div>${extra||""}</div>`;
+}
+const emptyState = () => `<div class="empty"><span class="big">📭</span>No data for this period</div>`;
+const MEDAL=["🥇","🥈","🥉"];
+const avatar = (id,name,sz) => `<span class="avatar" style="background:${colorOf[id]||"#7A8B99"}${sz?`;width:${sz}px;height:${sz}px;font-size:${sz*.4}px`:""}">${esc(initials(name))}</span>`;
+
+/* generic horizontal bars. items: {id,label,value, segs?:[{v,c,t}]} */
+function hbars(items, o={}){
+  if(!items.length) return emptyState();
+  const max = Math.max(1,...items.map(i=>i.value));
+  return items.map((i,idx)=>`<div class="brow"><div class="nm" title="${esc(i.label)}">
+      ${o.ranked ? (idx<3&&i.value>0&&items.length>2 ? `<span class="medal">${MEDAL[idx]}</span>` : `<span class="rank">${idx+1}</span>`) : ""}
+      ${i.id?avatar(i.id,i.label):""}${esc(i.label)}</div>
+    <div class="track" ${i.segs?`style="width:${Math.max(i.value/max*100,3)}%"`:`data-tip="${esc(i.label)}: ${i.value}"`}>
+      ${i.segs ? i.segs.filter(s=>s.v).map(s=>`<div class="seg" data-tip="${esc(i.label)} · ${s.t}: ${s.v}" style="width:${s.v/i.value*100}%;background:${s.c}"></div>`).join("")
+               : `<div class="fill" style="width:${i.value/max*100}%;background:${i.id?colorOf[i.id]:(o.color||"var(--green)")}"></div>`}
+    </div><div class="v">${i.value}</div></div>`).join("");
+}
+function donut(counts, defs, centerLabel, centerValue){
+  const total = defs.reduce((a,d)=>a+(counts[d[0]]||0),0);
+  if(!total) return emptyState();
+  const R=62, L=2*Math.PI*R; let off=0, arcs="";
+  defs.forEach(([k,c,l])=>{ const v=counts[k]||0; if(!v) return; const len=v/total*L;
+    arcs+=`<circle r="${R}" cx="80" cy="80" fill="none" stroke="${c}" stroke-width="22" stroke-dasharray="${len} ${L-len}" stroke-dashoffset="${-off}" transform="rotate(-90 80 80)" data-tip="${l}: ${v} (${Math.round(v/total*100)}%)"/>`; off+=len; });
+  return `<svg width="170" height="170" viewBox="0 0 160 160"><circle r="${R}" cx="80" cy="80" fill="none" stroke="var(--panel2)" stroke-width="22"/>${arcs}
+    <text x="80" y="82" text-anchor="middle" font-size="28" font-weight="800" fill="var(--text)">${centerValue(total)}</text>
+    <text x="80" y="100" text-anchor="middle" font-size="14" fill="var(--muted)">${centerLabel}</text></svg>
+    <div class="donut-legend">${defs.map(([k,c,l])=>`<span><i class="dot" style="background:${c}"></i>${l}: <b>${counts[k]||0}</b></span>`).join("")}</div>`;
+}
+
+/* charts */
+function bucketize(period){
+  const keys=[]; let from, to, weekly;
+  if(period==="all"){ from=D.meta.mailFrom || D.mail.map(r=>r.date).sort()[0] || todayStr; to=todayStr; weekly=true; }
+  else if(isRange(period)){ [from,to]=period.split(".."); if(to>todayStr) to=todayStr; if(from>to) from=to; weekly=daysBetween(from,to)+1>62; }
+  else { from=period+"-01"; const [y,m]=period.split("-").map(Number); to=`${period}-${pad(new Date(y,m,0).getDate())}`; if(to>todayStr) to=todayStr; if(from>to) to=from; weekly=false; }
+  if(weekly){ for(let k=weekStart(from); k<=to; k=addDays(k,7)) keys.push(k); }
+  else { for(let k=from; k<=to; k=addDays(k,1)) keys.push(k); }
+  return {keys,fn:weekly?weekStart:(d=>d),unit:weekly?"week":"day"};
+}
+const axisLabel=(k,n)=> n>31 ? k.slice(8)+"/"+k.slice(5,7) : k.slice(8);
+function lineChart(keys, series){
+  const W=900,H=270,pl=40,pr=16,pt=14,pb=30;
+  if(!keys.length) return emptyState();
+  const max = Math.max(1,...series.flatMap(s=>s.vals));
+  const niceMax = Math.ceil(max/4)*4||4;
+  const x = i => pl + (keys.length===1?0.5:i/(keys.length-1))*(W-pl-pr);
+  const y = v => pt + (1-v/niceMax)*(H-pt-pb);
+  let g="";
+  for(let t=0;t<=4;t++){ const v=niceMax/4*t, yy=y(v);
+    g+=`<line x1="${pl}" x2="${W-pr}" y1="${yy}" y2="${yy}" stroke="var(--line)" ${t?'stroke-dasharray="3"':''}/><text x="${pl-8}" y="${yy+4}" text-anchor="end" font-size="14" fill="var(--muted)">${Math.round(v)}</text>`; }
+  const step=Math.ceil(keys.length/12);
+  keys.forEach((k,i)=>{ if(i%step===0) g+=`<text x="${x(i)}" y="${H-9}" text-anchor="middle" font-size="14" fill="var(--muted)">${axisLabel(k,keys.length)}</text>`; });
+  series.forEach(s=>{
+    const pts=s.vals.map((v,i)=>`${x(i)},${y(v)}`);
+    g+=`<polygon points="${x(0)},${y(0)} ${pts.join(" ")} ${x(keys.length-1)},${y(0)}" fill="${s.color}" opacity=".08"/>`;
+    g+=`<polyline points="${pts.join(" ")}" fill="none" stroke="${s.color}" stroke-width="2.6" stroke-linejoin="round" stroke-linecap="round"/>`;
+    s.vals.forEach((v,i)=>{ g+=`<circle cx="${x(i)}" cy="${y(v)}" r="${keys.length>40?2.4:3.6}" fill="var(--panel)" stroke="${s.color}" stroke-width="2" data-tip="${s.name} · ${keys[i]}: ${v}"/>`; });
+  });
+  return `<svg viewBox="0 0 ${W} ${H}" role="img">${g}</svg>`;
+}
+function columnChart(keys, vals, color, unitLabel){
+  const W=900,H=240,pl=40,pr=16,pt=14,pb=30;
+  if(!keys.length) return emptyState();
+  const max=Math.max(1,...vals), nm=Math.ceil(max/4)*4||4;
+  const bw=(W-pl-pr)/keys.length, y=v=>pt+(1-v/nm)*(H-pt-pb);
+  let g="";
+  for(let t=0;t<=4;t++){ const v=nm/4*t,yy=y(v); g+=`<line x1="${pl}" x2="${W-pr}" y1="${yy}" y2="${yy}" stroke="var(--line)"/><text x="${pl-8}" y="${yy+4}" text-anchor="end" font-size="14" fill="var(--muted)">${Math.round(v)}</text>`; }
+  const step=Math.ceil(keys.length/12);
+  keys.forEach((k,i)=>{ const h=(H-pb)-y(vals[i]);
+    g+=`<rect x="${pl+i*bw+bw*.15}" y="${y(vals[i])}" width="${bw*.7}" height="${Math.max(h,0)}" rx="3" fill="${color}" data-tip="${k}: ${vals[i]} ${unitLabel}"/>`;
+    if(i%step===0) g+=`<text x="${pl+i*bw+bw/2}" y="${H-9}" text-anchor="middle" font-size="14" fill="var(--muted)">${axisLabel(k,keys.length)}</text>`; });
+  return `<svg viewBox="0 0 ${W} ${H}">${g}</svg>`;
+}
+
+/* ====================== Main render ====================== */
+const ST_DEFS=[["Done","var(--ok)","Done"],["In Progress","var(--info)","In Progress"],["Open","var(--warn)","Open"],["Overdue","var(--bad)","Overdue"],["Waiting","#9fb3bd","Waiting for requester"]];
+function render(){
+  const p=state.period, S=scope(p);
+  const hasPrev = p!=="all"; const isCur = p===todayStr.slice(0,7);
+  const S0 = hasPrev ? scope(prevPeriod(p), isCur ? +todayStr.slice(8,10) : 0) : null;
+  const vm = visibleMembers();
+  const prevLabel = hasPrev ? "vs "+(isRange(p)?"previous "+(daysBetween(...p.split(".."))+1)+" days":monthLabel(prevMonth(p)))+(isCur?" (same days)":"") : "";
+  const B=bucketize(p);
+  const bucketCount = arr => { const o={}; arr.forEach(r=>{const k=B.fn(r.date); o[k]=(o[k]||0)+1;}); return B.keys.map(k=>o[k]||0); };
+  const vMl=bucketCount(S.mail), vPl=bucketCount(S.pilot), vRm=bucketCount(S.redmine);
+
+  const itDone = S.itcr.filter(r=>r.status==="Done").length;
+  const itOpen = S.itcr.filter(r=>r.status!=="Done"&&r.status!=="Waiting").length;
+  const itOver = S.itcr.filter(r=>r._st==="Overdue").length;
+  const itPct = S.itcr.length ? Math.round(itDone/S.itcr.length*100) : 0;
+  const rmClosed = S.redmine.filter(isClosed).length;
+  const running = PILOT.filter(g=>g.status==="Running"||g.status==="Ending soon");
+  const ending  = PILOT.filter(g=>g.status==="Ending soon");
+  const rmInP = inPeriod(D.meta.redmineSnapshot||"", p);
+
+  /* --- KPI --- */
+  $("#kpis").innerHTML =
+    kpiCard({label:"Mail · Replied",value:S.mail.length.toLocaleString(),color:"var(--c-mail)",icon:"mail",foot:`${delta(S.mail.length,S0&&S0.mail.length)}<span>${prevLabel}</span>`,extra:`<div class="spark">${spark(vMl,"var(--c-mail)")}</div>`})+
+    kpiCard({label:"Redmine · Issues",value:S.redmine.length.toLocaleString(),color:"var(--c-redmine)",icon:"redmine",
+             foot:redmineIsSnapshot?(rmInP||p==="all"?`<span>Closed: <b>${rmClosed}</b></span><span>· In progress: <b>${S.redmine.length-rmClosed}</b></span>`:`<span>Weekly snapshot (${esc(D.meta.redmineSnapshot)})</span>`)
+                                   :`${delta(S.redmine.length,S0&&S0.redmine.length)}<span>Closed: <b>${rmClosed}</b> · Open: <b>${S.redmine.length-rmClosed}</b></span>`,
+             extra:redmineIsSnapshot?`<div class="meter"><i style="width:${S.redmine.length?Math.round(rmClosed/S.redmine.length*100):0}%"></i></div>`:`<div class="spark">${spark(vRm,"var(--c-redmine)")}</div>`})+
+    kpiCard({label:"ITCR · To do",value:itOpen,color:"var(--c-itcr)",icon:"itcr",foot:`<span>Overdue: <b style="color:var(--bad)">${itOver}</b></span><span>· Done: <b>${itDone}</b></span>`,extra:`<div class="meter" data-tip="${itPct}% completed"><i style="width:${itPct}%"></i></div>`})+
+    kpiCard({label:"Pilot Run · Released",value:S.pilot.length,color:"var(--c-pilot)",icon:"pilot",foot:`<span>Running now: <b>${running.length}</b></span>${delta(S.pilot.length,S0&&S0.pilot.length)}`,extra:`<div class="spark">${spark(vPl,"var(--c-pilot)")}</div>`});
+
+  /* --- Insights --- */
+  const topOf = (arr,fn) => { const c=countBy(arr,"member"); const e=vm.map(m=>[m,c[m.id]||0]).sort((a,b)=>b[1]-a[1])[0]; return e&&e[1]>0?e:null; };
+  const ins=[]; const tm=topOf(S.mail);
+  if(state.member==="all" && tm) ins.push(["✉️","var(--blue)",`<b>${esc(tm[0].name)}</b> replied to the most mails: <b>${tm[1].toLocaleString()}</b>.`]);
+  if(itOver) ins.push(["⚠️","var(--red)",`<b>${itOver}</b> ITCR request(s) are <b>overdue</b> and need attention.`]);
+  else if(S.itcr.length) ins.push(["✅","var(--green)",`No overdue ITCR requests. Great job!`]);
+  if(ending.length) ins.push(["⏰","var(--gold)",`<b>${ending.length}</b> pilot build(s) end within 7 days: ${ending.slice(0,2).map(g=>esc(g.app)).join(", ")}.`]);
+  else if(S.pilot.length) ins.push(["🚀","var(--green)",`The department released <b>${S.pilot.length}</b> pilot build(s); <b>${running.length}</b> running now.`]);
+  const dutyR=D.duty.filter(d=>d.status==="Replied").length, dutyN=D.duty.filter(d=>d.status!=="No Need Reply").length;
+  if(D.duty.length) ins.push(["📬","var(--teal)",`SFCS Duty mailbox reply rate: <b>${Math.round(dutyR/dutyN*100)}%</b> (${dutyR}/${dutyN}).`]);
+  const un7=(D.unreplied||[]).filter(u=>(u.v==="OPEN"||u.v==="UNCLEAR"||u.v==="NEW"||!u.v)&&u.t.slice(0,10)>=addDays(todayStr,-6)&&(state.member==="all"||u.as.includes(state.member))).length;
+  if(un7) ins.push(["⏳","var(--red)",`<b>${un7}</b> mail(s) sent to SFCS Duty in the last 7 days still have no reply.`]);
+  $("#insights").innerHTML = ins.map(([e,c,t])=>`<div class="insight" style="--c:${c}"><span class="em">${e}</span><div>${t}</div></div>`).join("");
+
+  /* --- Trend + donut --- */
+  $("#trendHint").textContent = `Count per ${B.unit} — ${state.member==="all"?"whole team":nameOf(state.member)}`;
+  const trendSeries=[{name:"Mail replies",color:"var(--c-mail)",vals:vMl}].concat(redmineIsSnapshot?[]:[{name:"Redmine issues",color:"var(--c-redmine)",vals:vRm}]);
+  $("#trend").innerHTML = lineChart(B.keys,trendSeries);
+  $("#trendLegend").innerHTML = trendSeries.map(t=>`<span><i class="dot" style="background:${t.color}"></i>${t.name}</span>`).join("");
+  $("#donut").innerHTML = donut(countBy(S.itcr,"_st"),ST_DEFS,"completed",()=>itPct+"%");
+
+  /* --- Members tab --- */
+  const byMember = arr => { const c=countBy(arr,"member"); return vm.map(m=>({id:m.id,label:m.name,value:c[m.id]||0})).sort((a,b)=>b.value-a.value); };
+  $("#barsMail").innerHTML = hbars(byMember(S.mail),{ranked:true});
+  $("#rmHint").textContent = !redmineIsSnapshot ? "Issues logged by each member (issue author) in the period — Closed vs In Progress" : redmineIsSnapshot ? `Weekly snapshot dated ${D.meta.redmineSnapshot} (the Excel has no per-issue dates) — shown only for periods that include this date.` : "Number of issues each member handled in the period";
+  const rmRows = vm.map(m=>{ const mine=S.redmine.filter(r=>r.member===m.id); const cl=mine.filter(isClosed).length;
+    return {id:m.id,label:m.name,value:mine.length,segs:[{v:cl,c:"var(--ok)",t:"Closed"},{v:mine.length-cl,c:"var(--info)",t:"In Progress"}]}; }).sort((a,b)=>b.value-a.value);
+  $("#barsRedmine").innerHTML = hbars(rmRows,{ranked:true});
+  const itRows = vm.map(m=>{ const mine=S.itcr.filter(r=>r.member===m.id); const c=countBy(mine,"_st");
+    return {id:m.id,label:m.name,value:mine.length,segs:ST_DEFS.map(([k,col,l])=>({v:c[k]||0,c:col,t:l})),c}; }).sort((a,b)=>b.value-a.value);
+  const itcrBarsHtml = hbars(itRows.filter(r=>r.value>0));
+  $("#barsItcr").innerHTML = itcrBarsHtml;
+  renderItcrTable(S.itcr);
+
+  /* --- Summary table --- */
+  const rows = vm.map(m=>{ const r=itRows.find(x=>x.id===m.id).c;
+    return {name:m.name,id:m.id,
+      mail:S.mail.filter(x=>x.member===m.id).length,
+      redmine:S.redmine.filter(x=>x.member===m.id).length,
+      itcrOpen:(r.Open||0)+(r["In Progress"]||0)+(r.Overdue||0), itcrDone:r.Done||0, overdue:r.Overdue||0}; });
+  rows.sort((a,b)=> (typeof a[state.sortKey]==="string" ? a[state.sortKey].localeCompare(b[state.sortKey]) : a[state.sortKey]-b[state.sortKey])*state.sortDir);
+  window.__rows = rows;
+  const th=(k,l,num)=>`<th class="${num?"num":""}" data-k="${k}">${l}${state.sortKey===k?(state.sortDir>0?" ▲":" ▼"):""}</th>`;
+  const sum = k => rows.reduce((a,r)=>a+r[k],0);
+  $("#tblMembers").innerHTML = `<thead><tr>${th("name","Member")}${th("mail","Mail replied",1)}${th("redmine","Redmine issues",1)}${th("itcrOpen","ITCR to do",1)}${th("itcrDone","ITCR done",1)}${th("overdue","Overdue",1)}</tr></thead><tbody>`+
+    (rows.map(r=>`<tr><td><div class="nm">${avatar(r.id,r.name)}${esc(r.name)}</div></td><td class="num">${r.mail.toLocaleString()}</td><td class="num">${r.redmine}</td><td class="num">${r.itcrOpen}</td><td class="num">${r.itcrDone}</td><td class="num" style="${r.overdue?"color:var(--bad);font-weight:800":""}">${r.overdue}</td></tr>`).join("")||`<tr><td colspan="6">${emptyState()}</td></tr>`)+
+    (rows.length>1?`<tr class="total"><td>Total</td><td class="num">${sum("mail").toLocaleString()}</td><td class="num">${sum("redmine")}</td><td class="num">${sum("itcrOpen")}</td><td class="num">${sum("itcrDone")}</td><td class="num">${sum("overdue")}</td></tr>`:"")+`</tbody>`;
+  document.querySelectorAll("#tblMembers th").forEach(h=>h.onclick=()=>{ const k=h.dataset.k; state.sortDir = state.sortKey===k ? -state.sortDir : -1; state.sortKey=k; render(); });
+
+  renderRedmine(S);
+  renderRedmineTab(S,p,S0,prevLabel);
+  renderItcrTab(S,itOpen,itOver,itDone,itPct);
+  $("#barsItcr2").innerHTML = itcrBarsHtml;
+  renderMail(S);
+  renderPilot(S,B,vPl,prevLabel,S0,running,ending);
+  renderLesson(); renderEdi(); renderRollout(); renderTraining();
+
+  /* --- Header / footer / navigation --- */
+  $("#subtitle").textContent = `${D.meta.team||""}${D.meta.dept?" · "+D.meta.dept:""}  |  ${periodLabel(p)}  |  ${state.member==="all"?"Whole team":nameOf(state.member)}`;
+  $("#footer").textContent = `Updated: ${D.meta.updated||"—"} · Source: ${D.meta.excelReport||"Excel"} + Outlook mailbox · ITCR = requests created in the period + open backlog · Pilot Run is department-wide`;
+  const mi=MONTH_LIST.indexOf(p);
+  $("#prevP").disabled = !(mi>0); $("#nextP").disabled = !(mi>=0 && mi<MONTH_LIST.length-1);
+  document.querySelectorAll(".chip").forEach(c=>c.classList.toggle("active",c.dataset.m===state.member));
+}
+
+/* ----- ITCR table ----- */
+function renderItcrTable(list){
+  let f=list.filter(r=>(state.showClosed||r.status!=="Done")&&(state.itKind==="all"||kindOf(r)===state.itKind));
+  const order={Overdue:0,Open:1,"In Progress":2,Waiting:3,Done:4};
+  f.sort((a,b)=>(order[a._st]-order[b._st])||String(a.due).localeCompare(b.due));
+  $("#itcrListHint").textContent = `${f.length} request(s) shown — sorted by urgency, then expected date`;
+  $("#tblItcr").innerHTML = `<thead><tr><th class="ns">Request</th><th class="ns">Type</th><th class="ns">Description</th><th class="ns">Requester</th><th class="ns">Owner</th><th class="ns">Stage</th><th class="ns">Priority</th><th class="ns">Pending</th><th class="ns">Expected</th></tr></thead><tbody>`+
+   (f.map(r=>`<tr><td><b>${esc(r.id)}</b><div style="color:var(--muted);font-size:12px">${esc(r.created)}</div></td>
+     <td><span class="tag kd-${kindOf(r)}" data-tip="${esc(r.rawType||r.type||"")}">${esc(KIND_LBL[kindOf(r)])}</span></td>
+     <td class="wrapc" data-tip="${esc(r.title)}">${esc(r.title.length>80?r.title.slice(0,80)+"…":r.title)}</td><td>${esc(r.requester)}</td>
+     <td><div class="nm">${avatar(r.member,nameOf(r.member))}${esc(nameOf(r.member))}</div></td>
+     <td><span class="tag ${tagCls(r._st)}">${esc(r.stage)}${r._st==="Overdue"?" · overdue":""}</span></td>
+     <td><span class="tag ${tagCls(r.priority)}">${esc(r.priority)}</span></td><td>${esc(r.pending||"—")}</td>
+     <td style="${r._st==="Overdue"?"color:var(--bad);font-weight:700":""}">${esc(r.due)}</td></tr>`).join("")||`<tr><td colspan="9">${emptyState()}</td></tr>`)+`</tbody>`;
+}
+
+
+
+/* ----- Redmine tab ----- */
+const REDMINE_URL="https://t1redmine.wneweb.com.tw/redmine/issues/";
+function renderRedmineTab(S,p,S0,prevLabel){
+  const rm=S.redmine, closed=rm.filter(isClosed), open=rm.filter(r=>!isClosed(r));
+  const days=new Set(rm.map(r=>r.date)).size;
+  const age=r=>Math.max(0,daysBetween(r.date,todayStr));
+  const oldest=open.reduce((m,r)=>Math.max(m,age(r)),0);
+  const cc=countBy(rm,"member"), top=Object.entries(cc).sort((a,b)=>b[1]-a[1])[0];
+  const rate=rm.length?Math.round(closed.length/rm.length*100):0;
+  $("#rmKpis").innerHTML=
+    kpiCard({label:"Issues logged",value:rm.length.toLocaleString(),color:"var(--c-redmine)",icon:"redmine",foot:`${delta(rm.length,S0&&S0.redmine.length)}<span>${prevLabel}</span>`,extra:`<div class="foot" style="margin-top:6px"><span>Avg <b>${days?(rm.length/days).toFixed(1):0}</b> per active day (${days} days)</span></div>`})+
+    kpiCard({label:"Closed / Resolved",value:closed.length.toLocaleString(),color:"var(--green)",icon:"check",foot:`<span><b>${rate}%</b> of issues in the period</span>`,extra:`<div class="meter"><i style="width:${rate}%"></i></div>`})+
+    kpiCard({label:"Still in progress",value:open.length.toLocaleString(),color:"var(--gold)",icon:"clock",foot:open.length?`<span>Oldest open: <b>${oldest}</b> days</span>`:`<span>Nothing open</span>`})+
+    kpiCard({label:"Top contributor",value:top?`<small>${esc(nameOf(top[0]))}</small>`:"—",color:"var(--teal)",icon:"users",foot:top?`<span><b>${top[1].toLocaleString()}</b> issues · ${Math.round(top[1]/rm.length*100)}% of the team</span>`:""});
+  const B=bucketize(p), o={}; rm.forEach(r=>{const k=B.fn(r.date); o[k]=(o[k]||0)+1;});
+  $("#rmTrendHint").textContent=`Issues created per ${B.unit} — ${state.member==="all"?"whole team":nameOf(state.member)}`;
+  $("#rmTrend").innerHTML=columnChart(B.keys,B.keys.map(k=>o[k]||0),"var(--c-redmine)","issue(s)");
+  $("#rmDonut").innerHTML=donut({Closed:closed.length,"In Progress":open.length},[["Closed","var(--ok)","Closed / Resolved"],["In Progress","var(--info)","In Progress"]],"closed",()=>rate+"%");
+  renderRmList(rm);
+}
+function renderRmList(rm){
+  const q=($("#rmSearch").value||"").trim().toLowerCase(), st=$("#rmStatus").value;
+  const f=rm.filter(r=>(st==="all"||(st==="open")===!isClosed(r))&&(!q||[r.issue,r.title,r.category,nameOf(r.member)].join(" ").toLowerCase().includes(q)))
+            .sort((a,b)=>st==="closed"?b.date.localeCompare(a.date)||b.issue-a.issue:a.date.localeCompare(b.date)||a.issue-b.issue);
+  const shown=f.slice(0,state.rmLimit);
+  $("#rmListHint").textContent=`${f.length} issue(s) — ${st==="open"?"oldest first":"newest first"}; click # to open in Redmine`;
+  $("#tblRmList").innerHTML=`<thead><tr><th class="ns">#</th><th class="ns">Created</th><th class="ns">Author</th><th class="ns">Category</th><th class="ns">Status</th><th class="ns num">Age (days)</th><th class="ns">Subject</th></tr></thead><tbody>`+
+    (shown.map(r=>`<tr><td><a href="${REDMINE_URL}${esc(r.issue)}" target="_blank" rel="noopener" style="color:var(--accent);font-weight:700;text-decoration:none">#${esc(r.issue)}</a></td><td>${esc(r.date)}</td>
+      <td><div class="nm">${avatar(r.member,nameOf(r.member))}${esc(nameOf(r.member))}</div></td><td>${esc(r.category)}</td>
+      <td><span class="tag ${isClosed(r)?"Done":"InProgress"}">${esc(r.status)}</span></td><td class="num">${isClosed(r)?(r.closed?Math.max(0,daysBetween(r.date,r.closed)):"—"):Math.max(0,daysBetween(r.date,todayStr))}</td>
+      <td class="wrapc" data-tip="${esc(r.title)}">${esc(r.title.length>90?r.title.slice(0,90)+"…":r.title)}</td></tr>`).join("")||`<tr><td colspan="7">${emptyState()}</td></tr>`)+`</tbody>`;
+  const more=$("#btnMoreRm"); more.hidden=f.length<=state.rmLimit; more.textContent=`Show more (${f.length-state.rmLimit})`;
+  more.onclick=()=>{state.rmLimit+=25; renderRmList(rm);};
+}
+
+/* ----- ITCR tab ----- */
+const KIND_LBL={data:"Data update",dev:"New development",other:"Other"};
+function kindOf(r){return r.kind||"other";}
+function renderItcrTab(S,itOpen0,itOver0,itDone0,itPct0){
+  const all=S.itcr, kinds=["data","dev","other"];
+  const cardH=(k,sub)=>{const a=all.filter(r=>kindOf(r)===k), o=a.filter(r=>r._st!=="Done"&&r._st!=="Waiting"), ov=a.filter(r=>r._st==="Overdue").length, dn=a.filter(r=>r.status==="Done").length;
+    return `<button class="itkind ${state.itKind===k?"on":""}" data-kind="${k}"><h3>${k==="data"?"🗂 ":k==="dev"?"🛠 ":"📌 "}<span>${KIND_LBL[k]}</span></h3><div class="sub">${sub}</div><div class="nums"><span><b>${a.length}</b>Requests</span><span><b>${o.length}</b>To do</span><span><b class="bad">${ov}</b>Overdue</span><span><b class="ok">${dn}</b>Done</span></div></button>`;};
+  $("#itKinds").innerHTML=
+    `<button class="itkind ${state.itKind==="all"?"on":""}" data-kind="all"><h3>📋 <span>All requests</span></h3><div class="sub">Data update + new development + other</div><div class="nums"><span><b>${all.length}</b>Requests</span><span><b>${itOpen0}</b>To do</span><span><b class="bad">${itOver0}</b>Overdue</span><span><b class="ok">${itDone0}</b>Done</span></div></button>`+
+    cardH("data","資料變更 · Data change / update")+cardH("dev","新請求 · 新需求 · 新平台 · 舊程式/報表調整")+cardH("other","問題處理 · Project");
+  $("#itKinds").querySelectorAll(".itkind").forEach(b=>b.onclick=()=>{state.itKind=b.dataset.kind;render();});
+  const it=state.itKind==="all"?all:all.filter(r=>kindOf(r)===state.itKind);
+  const itOpen=it.filter(r=>r._st!=="Done"&&r._st!=="Waiting").length, itOver=it.filter(r=>r._st==="Overdue").length, itDone=it.filter(r=>r.status==="Done").length, itPct=it.length?Math.round(itDone/it.length*100):0;
+  const dueSoon=it.filter(r=>r.status!=="Done"&&r.due&&r.due>=todayStr&&r.due<=addDays(todayStr,14)).length;
+  $("#itKpis").innerHTML=
+    kpiCard({label:"ITCR requests",value:it.length,color:"var(--c-itcr)",icon:"itcr",foot:`<span>Created in period + open backlog</span>`})+
+    kpiCard({label:"To do",value:itOpen,color:"var(--blue)",icon:"clock",foot:`<span>Due within 14 days: <b>${dueSoon}</b></span>`})+
+    kpiCard({label:"Overdue",value:itOver,color:"var(--red)",icon:"clock",foot:`<span>Not closed, past expected date</span>`})+
+    kpiCard({label:"Done (Close)",value:itDone,color:"var(--green)",icon:"check",foot:`<span><b>${itPct}%</b> of requests shown</span>`,extra:`<div class="meter"><i style="width:${itPct}%"></i></div>`});
+  $("#itDonut").innerHTML=donut(countBy(it,"_st"),ST_DEFS,"completed",()=>itPct+"%");
+  const stages=["Start","Approval","SA/SD","RA","PG","SIT","UAT","Close"], sc=countBy(it,"stage");
+  const col={ "Start":"#9fb3bd","Approval":"#9fb3bd","SA/SD":"var(--warn)","RA":"var(--warn)","PG":"var(--info)","SIT":"var(--info)","UAT":"var(--info)","Close":"var(--ok)" };
+  $("#barsStage").innerHTML=hbars(stages.map(k=>({label:k,value:sc[k]||0})).filter(x=>x.value).map(x=>({...x,segs:[{v:x.value,c:col[x.label],t:x.label}]})));
+  const pc=countBy(it,"priority"), pcol={Critical:"var(--bad)",High:"var(--warn)",Medium:"var(--info)",Low:"#9fb3bd"};
+  $("#barsPrio").innerHTML=hbars(["Critical","High","Medium","Low"].map(k=>({label:"Priority · "+k,value:pc[k]||0,segs:[{v:pc[k]||0,c:pcol[k],t:k}]})).filter(x=>x.value));
+  const tc=countBy(it,"type");
+  $("#barsType").innerHTML=hbars(Object.entries(tc).map(([k,v])=>({label:k,value:v})).sort((a,b)=>b.value-a.value).slice(0,6),{color:"var(--teal)"});
+}
+
+/* ----- Redmine matrix + categories ----- */
+function renderRedmine(S){
+  const from=(D.meta.redmineFrom||"2026-06-01").slice(0,7);
+  const months=[]; for(let m=from; m<=todayStr.slice(0,7); ){ months.push(m); let [y,mm]=m.split("-").map(Number); mm++; if(mm>12){mm=1;y++;} m=`${y}-${pad(mm)}`; }
+  const vm=visibleMembers(), cell={}, openN={};
+  D.redmine.forEach(r=>{ const k=r.member+"|"+r.date.slice(0,7); cell[k]=(cell[k]||0)+1; if(!isClosed(r)) openN[r.member]=(openN[r.member]||0)+1; });
+  const mx=Math.max(1,...Object.values(cell));
+  const tot=m=>months.reduce((a,mo)=>a+(cell[m.id+"|"+mo]||0),0);
+  const mem=[...vm].sort((a,b)=>tot(b)-tot(a));
+  const colTot=mo=>mem.reduce((a,m)=>a+(cell[m.id+"|"+mo]||0),0);
+  $("#tblRmMatrix").innerHTML=`<thead><tr><th class="ns">Member</th>${months.map(mo=>`<th class="ns num">${monthLabel(mo)}</th>`).join("")}<th class="ns num">Total</th><th class="ns num">Open</th></tr></thead><tbody>`+
+    mem.map(m=>`<tr><td><div class="nm">${avatar(m.id,m.name)}${esc(m.name)}</div></td>${months.map(mo=>{const v=cell[m.id+"|"+mo]||0; const a=v?(.08+.55*v/mx):0;
+      return `<td class="heat" style="background:rgba(154,132,216,${a.toFixed(2)});color:${a>.4?"#fff":"inherit"}">${v||"·"}</td>`;}).join("")}<td class="num"><b>${tot(m).toLocaleString()}</b></td><td class="num" style="${(openN[m.id]||0)?"color:var(--warn);font-weight:700":""}">${openN[m.id]||0}</td></tr>`).join("")+
+    `<tr class="total"><td>Total</td>${months.map(mo=>`<td class="num">${colTot(mo).toLocaleString()}</td>`).join("")}<td class="num">${mem.reduce((a,m)=>a+tot(m),0).toLocaleString()}</td><td class="num">${mem.reduce((a,m)=>a+(openN[m.id]||0),0)}</td></tr></tbody>`;
+  const cc=countBy(S.redmine,"category");
+  const items=Object.entries(cc).map(([k,v])=>({label:k,value:v})).sort((a,b)=>(a.label==="Other")-(b.label==="Other")||b.value-a.value).slice(0,10);
+  $("#barsCat").innerHTML=hbars(items,{color:"var(--purple)"});
+}
+
+/* ----- Mail tab ----- */
+function renderMail(S){
+  const from=D.meta.mailFrom||"2026-06-01", full=D.meta.mailFullCoverageFrom||from;
+  $("#mailNote").innerHTML = `<span style="font-size:18px">ℹ️</span><div><b>Data coverage.</b> All mails sent by the team members that are visible in the Outlook mailbox, from <b>${esc(from)}</b> to today. <b>Replies</b> = subject starting with RE / Re / TL / Trả lời / 回覆 (this is the main “replied” figure); forwards, new mails and automail threads are counted separately. Daily automated reports sent by Ben’s scripts are excluded from the totals.<br>The mailbox only holds full history from about <b>${esc(full)}</b>; earlier months (Jun–Jul) are incomplete, so low numbers there reflect missing mail, not low activity.</div>`;
+  const days=new Set(S.mail.map(r=>r.date)).size;
+  const tm=(()=>{ const c=countBy(S.mail,"member"); const e=Object.entries(c).sort((a,b)=>b[1]-a[1])[0]; return e?{n:nameOf(e[0]),v:e[1]}:null; })();
+  const dutyN=D.duty.filter(d=>d.status!=="No Need Reply").length, dutyR=D.duty.filter(d=>d.status==="Replied").length;
+  const amAll=S.mailAll.filter(r=>r.automail), amRe=S.mail.filter(r=>r.automail).length;
+  const fw=S.mailAll.filter(r=>r.type==="forward").length, nw=S.mailAll.filter(r=>r.type==="new").length;
+  $("#mailKpis").innerHTML =
+    kpiCard({label:"Replies in period",value:S.mail.length.toLocaleString(),color:"var(--c-mail)",icon:"mail",foot:`<span>${periodLabel(state.period)} · ${state.member==="all"?"whole team":esc(nameOf(state.member))}</span>`,extra:`<div class="foot" style="margin-top:6px"><span>Avg <b>${days?Math.round(S.mail.length/days):0}</b> per active day (${days} days)</span></div>`})+
+    kpiCard({label:"Total mails sent",value:S.mailAll.length.toLocaleString(),color:"var(--teal)",icon:"clock",foot:`<span>Replies <b>${S.mail.length.toLocaleString()}</b> · Forwards <b>${fw}</b> · New <b>${nw}</b></span>`})+
+    kpiCard({label:"Automail threads",value:amAll.length.toLocaleString(),color:"var(--gold)",icon:"server",foot:`<span>${amRe} replies · ${amAll.length-amRe} forwards/new · ${S.mailAll.length?Math.round(amAll.length/S.mailAll.length*100):0}% of sent</span>`,extra:`<div class="foot" style="margin-top:6px"><span>Auto reports sent by scripts: <b>${S.mailAuto.length}</b></span></div>`})+
+    kpiCard({label:"Duty mailbox reply rate",value:D.duty.length?Math.round(dutyR/dutyN*100)+"%":"—",color:"var(--green)",icon:"check",foot:`<span>${dutyR} of ${dutyN} replied</span>`,extra:`<div class="meter"><i style="width:${dutyN?Math.round(dutyR/dutyN*100):0}%"></i></div>`});
+
+  // activity table
+  const vmA=visibleMembers();
+  const act=vmA.map(m=>{ const mine=S.mailAll.filter(r=>r.member===m.id); const ra=S.mailAuto.filter(r=>r.member===m.id).length;
+    return {m,rep:mine.filter(r=>r.type==="reply").length,fw:mine.filter(r=>r.type==="forward").length,nw:mine.filter(r=>r.type==="new").length,am:mine.filter(r=>r.automail).length,ra}; })
+    .map(r=>({...r,tot:r.rep+r.fw+r.nw})).sort((a,b)=>b.tot-a.tot);
+  const sm=k=>act.reduce((a,r)=>a+r[k],0);
+  $("#tblMailAct").innerHTML=`<thead><tr><th class="ns">Member</th><th class="ns num">Replies</th><th class="ns num">Forwards</th><th class="ns num">New</th><th class="ns num">Total sent</th><th class="ns num">Automail threads</th><th class="ns num">Auto reports</th></tr></thead><tbody>`+
+    act.map(r=>`<tr><td><div class="nm">${avatar(r.m.id,r.m.name)}${esc(r.m.name)}</div></td><td class="num">${r.rep.toLocaleString()}</td><td class="num">${r.fw}</td><td class="num">${r.nw}</td><td class="num"><b>${r.tot.toLocaleString()}</b></td><td class="num">${r.am}</td><td class="num">${r.ra||"—"}</td></tr>`).join("")+
+    (act.length>1?`<tr class="total"><td>Total</td><td class="num">${sm("rep").toLocaleString()}</td><td class="num">${sm("fw")}</td><td class="num">${sm("nw")}</td><td class="num">${sm("tot").toLocaleString()}</td><td class="num">${sm("am")}</td><td class="num">${sm("ra")}</td></tr>`:"")+`</tbody>`;
+  // automail by system
+  const sysOf=r=>{ const m=r.subject.match(/EDI\.Loader\.([A-Za-z0-9\-]+)/); if(m) return "EDI Loader · "+m[1].replace(/\.VN2?$/,""); if(/vivint/i.test(r.subject)) return "VIVINT information check"; if(/JsonEncrypt/i.test(r.subject)) return "AT&T JsonEncrypt"; if(/Alarm Auto/i.test(r.subject)) return "SMT Exception Alarm"; return "Other automail"; };
+  const sc=countBy(amAll.map(r=>({k:sysOf(r)})),"k");
+  $("#barsAuto").innerHTML=hbars(Object.entries(sc).map(([k,v])=>({label:k,value:v})).sort((a,b)=>b.value-a.value).slice(0,12),{color:"var(--gold)"});
+
+  // month matrix (all months, member filter ignored so every member is visible)
+  const months=[]; for(let m=from.slice(0,7); m<=todayStr.slice(0,7); ){ months.push(m); let [y,mm]=m.split("-").map(Number); mm++; if(mm>12){mm=1;y++;} m=`${y}-${pad(mm)}`; }
+  const cell={}; D.mail.filter(r=>(r.type||"reply")==="reply").forEach(r=>{ const k=r.member+"|"+r.date.slice(0,7); cell[k]=(cell[k]||0)+1; });
+  const mx=Math.max(1,...Object.values(cell));
+  const vm = state.member==="all"?D.members:D.members.filter(m=>m.id===state.member);
+  const tot = m=>months.reduce((a,mo)=>a+(cell[m.id+"|"+mo]||0),0);
+  const members=[...vm].sort((a,b)=>tot(b)-tot(a));
+  const colTot = mo=>members.reduce((a,m)=>a+(cell[m.id+"|"+mo]||0),0);
+  $("#tblMatrix").innerHTML = `<thead><tr><th class="ns">Member</th>${months.map(mo=>`<th class="ns num">${monthLabel(mo)}${mo<full.slice(0,7)?" *":""}</th>`).join("")}<th class="ns num">Total</th></tr></thead><tbody>`+
+    members.map(m=>`<tr><td><div class="nm">${avatar(m.id,m.name)}${esc(m.name)}</div></td>${months.map(mo=>{const v=cell[m.id+"|"+mo]||0; const a=v?(.08+.55*v/mx):0;
+       return `<td class="heat" style="background:rgba(7,117,207,${a.toFixed(2)});color:${a>.4?"#fff":"inherit"}">${v||"·"}</td>`;}).join("")}<td class="num"><b>${tot(m).toLocaleString()}</b></td></tr>`).join("")+
+    `<tr class="total"><td>Total</td>${months.map(mo=>`<td class="num">${colTot(mo).toLocaleString()}</td>`).join("")}<td class="num">${members.reduce((a,m)=>a+tot(m),0).toLocaleString()}</td></tr></tbody>`;
+
+  // duty mailbox
+  const ds=countBy(D.duty,"status");
+  $("#dutyHint").textContent = D.duty.length?`${D.duty.length} mails sent to SFCS Duty — items still needing a reply are listed first`:"No data";
+  const ord={"No Reply":0,"Waiting Confirm":1,"Replied":2,"No Need Reply":3};
+  const dl=[...D.duty].sort((a,b)=>(ord[a.status]-ord[b.status])||String(b.received).localeCompare(a.received));
+  $("#tblDuty").innerHTML = `<thead><tr><th class="ns">Received</th><th class="ns">Subject</th><th class="ns">Sender</th><th class="ns">Status</th></tr></thead><tbody>`+
+    (dl.map(d=>`<tr><td>${esc(d.received)}</td><td class="wrapc" data-tip="${esc(d.subject)}">${esc(d.subject.length>70?d.subject.slice(0,70)+"…":d.subject)}</td><td>${esc(d.sender)}</td><td><span class="tag ${tagCls(d.status)}">${esc(d.status)}</span></td></tr>`).join("")||`<tr><td colspan="4">${emptyState()}</td></tr>`)+`</tbody>`;
+  $("#dutyDonut").innerHTML = donut(ds,[["Replied","var(--ok)","Replied"],["Waiting Confirm","var(--warn)","Waiting confirm"],["No Reply","var(--bad)","No reply"],["No Need Reply","#9fb3bd","No need to reply"]],"replied",()=>D.duty.length?Math.round(dutyR/dutyN*100)+"%":"—");
+  renderUnreplied();
+  renderRoster();
+}
+
+/* ----- Unreplied mails + duty roster ----- */
+const UNR=D.unreplied||[], UNW=D.unrepliedWaiting||[], ROSTER=D.roster||{};
+const firstName = id => nameOf(id).split(" ")[0];
+const weekNoOf = ds => { const wk1=((D.unrepliedMeta||{}).wk1)||"2025-12-28"; const d=new Date(ds+"T00:00:00"); d.setDate(d.getDate()-d.getDay()); return Math.round((d-new Date(wk1+"T00:00:00"))/(7*864e5))+1; };
+/* who is on duty at a local (Vietnam) clock time: Day 08:00-17:30 · OT 17:30-20:00 Mon-Sat · Night 20:00-08:00 (Sunday OT hours = Night; before 08:00 = previous day's night) */
+function dutyAt(dt){
+  const t=dt.getHours()*60+dt.getMinutes(); const sd=new Date(dt.getFullYear(),dt.getMonth(),dt.getDate()); let sh;
+  if(t>=480&&t<1050) sh="day"; else if(t>=1050&&t<1200) sh=sd.getDay()===0?"night":"ot"; else if(t>=1200) sh="night"; else { sh="night"; sd.setDate(sd.getDate()-1); }
+  const R=ROSTER[weekNoOf(ymd(sd))]; if(!R) return {sh,ids:[]};
+  return {sh, ids: sh==="day"?R.d : sh==="night"?R.n : R.o[sd.getDay()-1]||[]};
+}
+const SHIFT_NAME={day:"Day shift",ot:"OT",night:"Night shift"};
+const SRC_NAME={body:"Named in mail",to:"Direct (To)",cc:"Cc",duty:"Duty mailbox","duty?":"Duty mailbox · recipients unknown"};
+const dutyPeople = ids => ids.length ? `<span class="duty-ppl">${ids.map(id=>`<span class="p">${avatar(id,nameOf(id),22)}${esc(firstName(id))}</span>`).join("")}</span>` : "—";
+const waitTxt = ts => { const h=Math.max(0,(Date.now()-new Date(ts.replace(" ","T")).getTime())/36e5); return h>=24?`${Math.floor(h/24)}d ${Math.floor(h%24)}h`:`${Math.floor(h)}h`; };
+const VERDICT={OPEN:["Needs reply","Open"],UNCLEAR:["Unclear","Open"],NEW:["Not reviewed","Open"],ANSWERED:["Already answered","Done"],CLOSURE:["Closed / thanks","Done"],FYI:["FYI · no reply needed","NoNeedReply"],HANDOFF:["Handled by others","NoNeedReply"],SUPERSEDED:["Superseded by later mail","NoNeedReply"]};
+const isOwed = u => u.v==="OPEN"||u.v==="UNCLEAR"||u.v==="NEW"||!u.v;
+function renderUnreplied(){
+  const p=state.period, mem=state.member, meta=D.unrepliedMeta||{};
+  const base=UNR.filter(u=>inPeriod(u.t.slice(0,10),p)&&(mem==="all"||u.as.includes(mem))).sort((a,b)=>b.t.localeCompare(a.t));
+  const f=base.filter(isOwed), out=base.length-f.length, list=state.unrAll?base:f;
+  const by={day:0,ot:0,night:0}; f.forEach(u=>by[u.sh]++);
+  const wc=UNW.filter(w=>inPeriod(w.t.slice(0,10),p)).length;
+  const oldest=f.length?f[f.length-1].t:null;
+  $("#unHint").textContent = `${f.length} unreplied mail(s) in the period · report data covers ${meta.from||"—"} → ${meta.to||"—"}`;
+  $("#unStats").innerHTML = `<div class="unstat"><b class="bad">${f.length}</b><span>Unreplied mails</span></div>
+    <div class="unstat"><span>Day</span><b>${by.day}</b><span>· OT</span><b>${by.ot}</b><span>· Night</span><b>${by.night}</b></div>
+    <div class="unstat"><span>Sent directly</span><b>${f.filter(u=>u.src==="to"||u.src==="cc"||u.src==="body").length}</b><span>· Via duty mailbox</span><b>${f.filter(u=>u.src==="duty"||u.src==="duty?").length}</b></div>
+    ${oldest?`<div class="unstat"><span>Oldest:</span><b>${waitTxt(oldest)}</b></div>`:""}
+    <div class="unstat"><span>Reviewed: no reply owed</span><b>${out}</b></div>
+    <div class="unstat"><span>Waiting confirm (QA / PMC):</span><b>${wc}</b></div>`;
+  const shown=list.slice(0,state.unrLimit);
+  $("#tblUnrep").innerHTML=`<thead><tr><th class="ns">Received</th><th class="ns">Shift</th><th class="ns">Sender</th><th class="ns">Subject</th><th class="ns">Assigned to</th><th class="ns">Basis</th><th class="ns">Review</th><th class="ns num">Waiting</th></tr></thead><tbody>`+
+    (shown.map(u=>{ const vd=VERDICT[u.v||"NEW"]||VERDICT.NEW; const owed=isOwed(u);
+      return `<tr${owed?"":' style="opacity:.62"'}><td style="white-space:nowrap">${esc(u.t)}</td><td><span class="tag ${u.sh}">${SHIFT_NAME[u.sh]}</span></td><td>${esc(u.from)}</td>
+      <td class="wrapc" data-tip="${esc(u.pre||u.subj)}">${esc(u.subj.length>70?u.subj.slice(0,70)+"…":u.subj)}${u.vw?`<div class="why" data-noi18n>${esc(u.vw)}${u.vc==="L"?" · ?":""}</div>`:""}</td><td>${dutyPeople(u.as)}</td><td><span class="tag src-${u.src==="duty?"?"dutyq":u.src}">${SRC_NAME[u.src]||""}</span></td><td><span class="tag ${vd[1]}">${vd[0]}</span></td><td class="num" style="white-space:nowrap">${owed?waitTxt(u.t):"—"}</td></tr>`;}).join("")||`<tr><td colspan="8"><div class="empty"><span class="big">🎉</span>No unreplied mails in this period</div></td></tr>`)+`</tbody>`;
+  const more=$("#btnMoreUn"); more.hidden=list.length<=state.unrLimit; more.textContent=`Show more (${list.length-state.unrLimit})`;
+  more.onclick=()=>{state.unrLimit+=20; renderUnreplied();};
+  $("#chkUnAll").checked=state.unrAll; $("#chkUnAllN").textContent=` (${out})`;
+  $("#chkUnAll").onchange=e=>{state.unrAll=e.target.checked; state.unrLimit=12; renderUnreplied();};
+  const rows=visibleMembers().map(m=>{ const mine=UNR.filter(u=>isOwed(u)&&inPeriod(u.t.slice(0,10),p)&&u.as.includes(m.id)); const c={day:0,ot:0,night:0}; mine.forEach(u=>c[u.sh]++);
+    return {id:m.id,label:m.name,value:mine.length,segs:[{v:c.day,c:"var(--info)",t:"Day shift"},{v:c.ot,c:"var(--warn)",t:"OT"},{v:c.night,c:"#9A84D8",t:"Night shift"}]}; }).filter(r=>r.value>0).sort((a,b)=>b.value-a.value);
+  $("#unBarsHint").textContent = periodLabel(p);
+  $("#barsUnrep").innerHTML = hbars(rows,{ranked:true});
+}
+function renderRoster(){
+  const nowW=weekNoOf(todayStr), keys=Object.keys(ROSTER).map(Number).sort((a,b)=>a-b).filter(k=>k>=weekNoOf((D.meta.mailFrom||"2026-06-01"))&&k<=nowW+2);
+  if(state.week==null) state.week=nowW;
+  const sel=$("#selWeek");
+  sel.innerHTML=keys.slice().reverse().map(k=>`<option value="${k}">Week ${k} · ${ROSTER[k].s} → ${addDays(ROSTER[k].s,6)}</option>`).join("");
+  sel.value=String(state.week); sel.onchange=()=>{state.week=+sel.value; renderRoster();};
+  const R=ROSTER[state.week];
+  const now=dutyAt(new Date());
+  $("#onDuty").innerHTML = `<span>${I.clock}</span><span>On duty now</span><span class="tag ${now.sh}">${SHIFT_NAME[now.sh]}</span>${now.ids.length?dutyPeople(now.ids):"<span>Nobody on duty found in the roster</span>"}`;
+  if(!R){ $("#tblRoster").innerHTML=`<tbody><tr><td>${emptyState()}</td></tr></tbody>`; return; }
+  const cur = state.week===nowW, dow=new Date().getDay();
+  const DN=["Mon","Tue","Wed","Thu","Fri","Sat"];
+  $("#tblRoster").innerHTML=`<thead><tr><th class="ns">Day shift</th><th class="ns">Night shift</th>${DN.map(d=>`<th class="ns">OT ${d}</th>`).join("")}</tr></thead><tbody><tr><td>${dutyPeople(R.d)}</td><td>${dutyPeople(R.n)}</td>${R.o.map((ids,i)=>`<td class="${cur&&dow===i+1?"cur":""}">${dutyPeople(ids)}</td>`).join("")}</tr></tbody>`;
+}
+
+/* ----- Pilot tab ----- */
+function renderPilot(S,B,vPl,prevLabel,S0,running,ending){
+  const ws = running.reduce((a,g)=>a+g.ws,0);
+  $("#pilotKpis").innerHTML =
+    kpiCard({label:"Pilot builds released",value:S.pilot.length,color:"var(--c-pilot)",icon:"pilot",foot:`${delta(S.pilot.length,S0&&S0.pilot.length)}<span>${prevLabel}</span>`,extra:`<div class="spark">${spark(vPl,"var(--c-pilot)")}</div>`})+
+    kpiCard({label:"Running now",value:running.length,color:"var(--teal)",icon:"check",foot:`<span>Of ${PILOT.length} builds registered</span>`})+
+    kpiCard({label:"Workstations in pilot",value:ws,color:"var(--blue)",icon:"server",foot:`<span>Across running builds</span>`})+
+    kpiCard({label:"Ending within 7 days",value:ending.length,color:"var(--gold)",icon:"clock",foot:ending.length?`<span>${ending.slice(0,2).map(g=>esc(g.app)).join(", ")}</span>`:`<span>Nothing expiring soon</span>`});
+  $("#pilotHint").textContent = `Builds released per ${B.unit}`;
+  $("#pilotChart").innerHTML = columnChart(B.keys,vPl,"var(--c-pilot)","build(s)");
+  const byApp={}; S.pilot.forEach(g=>{ byApp[g.app]=(byApp[g.app]||0)+Math.max(g.ws,1); });
+  const apps=Object.entries(byApp).map(([k,v])=>({label:k,value:v})).sort((a,b)=>b.value-a.value).slice(0,10);
+  $("#barsApp").innerHTML = hbars(apps,{ranked:true,color:"var(--green)"});
+  renderPilotTable(S.pilot);
+}
+/* ====================== Training ====================== */
+function renderTraining(){
+  const T=window.TRAINING; if(!T) return;
+  const gen=$("#trGen").checked, ty=$("#trType").value, q=($("#trSearch").value||"").trim().toLowerCase();
+  const base=T.items.filter(i=>gen||i.src==="kpi");
+  const cnt=base.filter(i=>i.counted), vn=cnt.filter(i=>i.type==="vn"), s1=cnt.filter(i=>i.type==="s1");
+  const mins=a=>a.reduce((s,i)=>s+(i.min||0),0), unk=cnt.filter(i=>i.min==null).length;
+  const fh=m=>{const h=Math.floor(m/60),mm=Math.round(m%60);return h?`${h}h ${String(mm).padStart(2,"0")}m`:`${mm}m`;};
+  const att=cnt.reduce((s,i)=>s+(i.att||0),0), ppl=new Set(cnt.flatMap(i=>i.who));
+  $("#trSrc").textContent=`Source: ${T.source} · sheets “Training chi tiet” (${T.items.filter(i=>i.src==="kpi").length} meetings) and “Training khac” (${T.items.filter(i=>i.src==="other").length} company-wide sessions) · ${T.items.length-T.items.filter(i=>i.counted).length} meeting(s) not counted`;
+  $("#trKpis").innerHTML=
+    kpiCard({label:"Total sessions",value:cnt.length,color:"var(--teal)",icon:"pilot",foot:`<span data-noi18n>${cnt.length?esc(cnt[0].date)+" → "+esc(cnt[cnt.length-1].date):""}</span>`})+
+    kpiCard({label:"Internal VN (Mark)",value:vn.length,color:"var(--green,#019C7C)",icon:"users",foot:`<span data-noi18n>${fh(mins(vn))}</span>`})+
+    kpiCard({label:"S1 (TW) → VN",value:s1.length,color:"var(--blue)",icon:"server",foot:`<span data-noi18n>${fh(mins(s1))}</span>`})+
+    kpiCard({label:"Total training time",value:fh(mins(cnt)),color:"var(--gold)",icon:"clock",foot:unk?`<span data-noi18n>${unk} <span>session(s) without duration</span></span>`:`<span>All sessions measured</span>`})+
+    kpiCard({label:"Attendances (specialist sessions)",value:att,color:"var(--sky,#5EC7E8)",icon:"table",foot:`<span data-noi18n>${ppl.size} <span>different people</span></span>`});
+  $("#trDonut").innerHTML=donut({vn:vn.length,s1:s1.length},[["vn","var(--ok)","Internal VN"],["s1","var(--info)","S1 (TW)"]],"sessions",t=>t);
+  const mm={}; cnt.forEach(i=>{const k=i.date.slice(0,7); (mm[k]=mm[k]||{vn:0,s1:0})[i.type]++;});
+  const mx=Math.max(1,...Object.values(mm).map(v=>v.vn+v.s1));
+  $("#trMonth").innerHTML=Object.keys(mm).sort().map(k=>{const v=mm[k]; return `<div class="tr-row"><span data-noi18n>${k}</span><div class="tr-stk" style="width:${Math.max(8,(v.vn+v.s1)/mx*100)}%">${v.vn?`<div style="flex:${v.vn};background:var(--ok)" data-tip="Internal VN: ${v.vn}"></div>`:""}${v.s1?`<div style="flex:${v.s1};background:var(--info)" data-tip="S1 (TW): ${v.s1}"></div>`:""}</div><b data-noi18n>${v.vn+v.s1}</b></div>`;}).join("")+
+    `<div class="hint" style="margin-top:6px"><span style="color:var(--ok)">■</span> <span>Internal VN</span> &nbsp; <span style="color:var(--info)">■</span> <span>S1 (TW)</span></div>`;
+  const hc={}; cnt.forEach(i=>i.host.split("/").forEach(h=>{h=h.trim(); if(h) hc[h]=(hc[h]||0)+1;}));
+  $("#trHost").innerHTML=hbars(Object.entries(hc).sort((a,b)=>b[1]-a[1]).slice(0,10).map(([l,v])=>({label:l,value:v})),{color:"var(--blue)"});
+  const f=base.filter(i=>(ty==="all"||i.type===ty)&&(!q||[i.topic,i.title,i.host,i.who.join(" "),i.content,i.note].join(" ").toLowerCase().includes(q))).sort((a,b)=>(b.date+b.time).localeCompare(a.date+a.time));
+  $("#tblTr").innerHTML=`<thead><tr><th class="ns">Date</th><th class="ns">Type</th><th class="ns">Topic</th><th class="ns">Host</th><th class="ns">Duration</th><th class="ns">Content / note</th></tr></thead><tbody>`+
+   (f.map(i=>`<tr class="${i.counted?"":"nc"}"><td style="white-space:nowrap" data-noi18n>${esc(i.date)}<div style="font-size:11px;color:var(--muted)">${esc(i.time)}</div></td>
+     <td><span class="tag ${i.type==="vn"?"tr-vn":"tr-s1"}">${i.type==="vn"?"Internal VN":"S1 (TW)"}</span>${i.counted?"":`<div><span class="tag tr-no">Not counted</span></div>`}</td>
+     <td data-noi18n><b>${esc(i.topic)}</b>${i.title&&i.title!==i.topic?`<div style="font-size:11px;color:var(--muted)">${esc(i.title)}</div>`:""}</td><td data-noi18n>${esc(i.host)}</td>
+     <td style="white-space:nowrap" data-noi18n>${i.min==null?"—":fh(i.min)}</td>
+     <td data-noi18n style="max-width:340px">${esc(i.content||"")}${i.why?`<div style="font-size:11px;color:#C0392B">${esc(i.why)}</div>`:""}${i.note?`<div style="font-size:11px;color:var(--muted)">${esc(i.note)}</div>`:""}</td></tr>`).join("")||`<tr><td colspan="6">${emptyState()}</td></tr>`)+`</tbody>`;
+  $("#trNote").textContent="Sessions from “Training khac” have no attendance data. Duration of the 03/07 afternoon session is unknown.";
+}
+/* ====================== Roll-out ====================== */
+function renderRollout(){
+  const R=window.ROLLOUT; if(!R) return;
+  const items=R.items.slice().sort((a,b)=>b.start.localeCompare(a.start)||b.id-a.id);
+  const done=items.filter(i=>i.status==="Closed"||i.status==="Resolved"), open=items.filter(i=>!(i.status==="Closed"||i.status==="Resolved"));
+  const pct=items.length?Math.round(done.length/items.length*100):0;
+  const first=items.reduce((a,i)=>i.start<a?i.start:a,"9"), last=items.reduce((a,i)=>i.start>a?i.start:a,"");
+  const days=open.map(i=>Math.max(0,daysBetween(i.start,todayStr))); const avg=days.length?Math.round(days.reduce((a,b)=>a+b,0)/days.length):0;
+  const nameOf=a=>{ const k=a.toLowerCase().replace(/[^a-z]/g,""); const m=D.members.find(m=>{ const p=m.name.toLowerCase().split(/\s+/); return p.join("")===k||p.slice().reverse().join("")===k; }); return m?m.name:a; };
+  $("#roSrc").textContent=`Source: Redmine v2-sfcs-duty, subject contains “roll” (${R.total} hits, ${R.excluded} unrelated “Trolley” issues removed) · read on ${R.fetched}`;
+  $("#roKpis").innerHTML=
+    kpiCard({label:"Total roll-outs",value:items.length,color:"var(--teal)",icon:"pilot",foot:`<span data-noi18n>${esc(first)} → ${esc(last)}</span>`})+
+    kpiCard({label:"Completed",value:done.length,color:"var(--green,#019C7C)",icon:"check",foot:`<span data-noi18n>${pct}%</span>`})+
+    kpiCard({label:"Not completed",value:open.length,color:"var(--blue)",icon:"clock",foot:`<span data-noi18n>${100-pct}%</span>`})+
+    kpiCard({label:"Average days open",value:avg,color:"var(--gold)",icon:"table",foot:`<span>Not-completed roll-outs, since start date</span>`});
+  $("#roDonut").innerHTML=donut({done:done.length,open:open.length},[["done","var(--ok)","Completed"],["open","var(--info)","Not completed"]],"total",t=>t);
+  $("#roPie").innerHTML=`<div style="font-size:14px;margin-top:6px"><span>Total</span>: <b data-noi18n>${items.length}</b> · <span>Completed</span>: <b data-noi18n>${done.length} (${pct}%)</b> · <span>Not completed</span>: <b data-noi18n>${open.length} (${100-pct}%)</b></div>`;
+  const q=($("#roSearch").value||"").trim().toLowerCase(), st=$("#roStatus").value;
+  const f=items.filter(i=>{ const isDone=done.includes(i); return (st==="all"||(st==="done")===isDone)&&(!q||(i.subject+" "+nameOf(i.author)+" "+i.id).toLowerCase().includes(q)); });
+  $("#tblRo").innerHTML=`<thead><tr><th class="ns">Title</th><th class="ns">PIC</th><th class="ns">Start date</th><th class="ns">Completed date</th><th class="ns">Status</th></tr></thead><tbody>`+
+   (f.map(i=>{ const d=done.includes(i); return `<tr><td><a href="${REDMINE_URL}${i.id}" target="_blank" rel="noopener" style="color:var(--accent);font-weight:700" data-noi18n>#${i.id}</a> <span data-noi18n>${esc(i.subject)}</span></td>
+     <td data-noi18n>${esc(nameOf(i.author))}</td><td style="white-space:nowrap">${esc(i.start)}</td><td style="white-space:nowrap">${d?esc(i.closed.slice(0,10)):""}</td>
+     <td><span class="tag ${d?"ro-done":"ro-open"}">${d?"Completed":"Not completed"}</span></td></tr>`; }).join("")||`<tr><td colspan="5">${emptyState()}</td></tr>`)+`</tbody>`;
+}
+/* ====================== EDI ====================== */
+function renderEdi(){
+  const E=window.EDI_DATA; if(!E) return;
+  const nf=n=>(n||0).toLocaleString("en-US");
+  const C=E.customers, sel=state.ediCust||"all";
+  const tot=k=>C.reduce((a,c)=>a+(c[k]||0),0);
+  const _pu=new Set(); const pend=E.fails.filter(f=>f.st==="pending"&&f.k!=="Other"&&!_pu.has(f.c+"|"+f.id)&&_pu.add(f.c+"|"+f.id));
+  const m=E.meta;
+  $("#ediSrc").textContent = `Success log: 20261201.xlsx (${m.logFrom} → ${m.logTo}, ${nf(m.logRows)} rows) · Errors: automail in Outlook (${m.mailFrom} → today, ${nf(m.mails)} mails read; earlier mails no longer exist in the mailbox)`;
+  $("#ediKpis").innerHTML =
+    kpiCard({label:"Customers with EDI",value:C.length,color:"var(--teal)",icon:"users",foot:`<span>${C.filter(c=>c.inLog).length} in the log file</span>`})+
+    kpiCard({label:"EDI files sent OK",value:nf(tot("files")),color:"var(--blue)",icon:"mail",foot:`<span>Rows in the log file (since ${m.logFrom})</span>`})+
+    kpiCard({label:"DN sent OK",value:nf(m.dnUnique||tot("dn")),color:"var(--green,#019C7C)",icon:"check",foot:`<span>Unique DN in the log file</span>`})+
+    kpiCard({label:"MO sent OK",value:nf(tot("mo")),color:"var(--sky,#5EC7E8)",icon:"server",foot:`<span>Unique MO (Qualcomm test logs)</span>`})+
+    kpiCard({label:"DN / MO pending",value:nf(pend.length),color:"#D9534F",icon:"clock",foot:`<span>Failed in automail, not sent yet</span>`})+
+    kpiCard({label:"Failed post files",value:nf(tot("postFail")),color:"var(--gold)",icon:"table",foot:`<span>Post Fail rows in the log (Mist)</span>`});
+  // customer table
+  const pc={}; pend.forEach(f=>{pc[f.c]=(pc[f.c]||0)+1;});
+  const rows=C.map(c=>({...c,pend:pc[c.name]||0})).sort((a,b)=>(b.dn+b.mo+b.pend)-(a.dn+a.mo+a.pend)||b.files-a.files);
+  $("#tblEdiCust").innerHTML=`<thead><tr><th class="ns">Customer</th><th class="ns num">Files OK</th><th class="ns num">DN OK</th><th class="ns num">MO OK</th><th class="ns num">Failed files</th><th class="ns num">Pending</th><th class="ns">Last sent</th></tr></thead><tbody>`+
+    rows.map(c=>`<tr data-c="${esc(c.name)}" class="${sel===c.name?"sel":""}"><td><b>${esc(c.name)}</b>${c.inLog?"":` <span class="tag edi-na">not in log file</span>`}</td>
+    <td class="num">${c.inLog?nf(c.files):"—"}</td><td class="num okv">${c.inLog?nf(c.dn):(c.mailOkDn?`${c.mailOkDn}*`:"—")}</td><td class="num okv">${c.mo?nf(c.mo):"—"}</td>
+    <td class="num">${c.postFail?nf(c.postFail):"—"}</td><td class="num ${c.pend?"pendv":""}">${c.pend||(c.failIds?0:"—")}</td><td>${esc(c.last||"—")}</td></tr>`).join("")+
+    `<tr style="font-weight:800"><td>Total</td><td class="num">${nf(tot("files"))}</td><td class="num">${nf(m.dnUnique||tot("dn"))}</td><td class="num">${nf(tot("mo"))}</td><td class="num">${nf(tot("postFail"))}</td><td class="num pendv">${pend.length}</td><td></td></tr></tbody>`;
+  document.querySelectorAll("#tblEdiCust tbody tr[data-c]").forEach(tr=>tr.onclick=()=>{ state.ediCust = state.ediCust===tr.dataset.c ? "all" : tr.dataset.c; state.ediLimit=15; renderEdi(); });
+  // causes
+  const base=E.fails.filter(f=>f.k!=="Other"&&(sel==="all"||f.c===sel));
+  const cg={}; base.forEach(f=>{ const g=cg[f.cat]||(cg[f.cat]={ids:new Set(),pend:new Set(),cust:new Set()}); g.ids.add(f.id); if(f.st==="pending") g.pend.add(f.id); g.cust.add(f.c); });
+  const cr=Object.entries(cg).sort((a,b)=>b[1].pend.size-a[1].pend.size||b[1].ids.size-a[1].ids.size);
+  $("#tblEdiCause").innerHTML=`<thead><tr><th class="ns">Cause</th><th class="ns num">DN / MO</th><th class="ns num">Pending</th><th class="ns">Customers</th></tr></thead><tbody>`+
+    (cr.map(([k,g])=>`<tr><td>${esc(k)}</td><td class="num">${g.ids.size}</td><td class="num ${g.pend.size?"pendv":""}">${g.pend.size}</td><td data-noi18n>${esc([...g.cust].join(", "))}</td></tr>`).join("")||`<tr><td colspan="4">${emptyState()}</td></tr>`)+`</tbody>`;
+  // monthly
+  const mm={}; C.forEach(c=>{ for(const [k,v] of Object.entries(c.m||{})) mm[k]=(mm[k]||0)+v[1]; });
+  $("#barsEdiMonth").innerHTML=hbars(Object.keys(mm).sort().map(k=>({label:k,value:mm[k]})),{color:"var(--green,#019C7C)"});
+  // missing in file
+  $("#tblEdiMiss").innerHTML=`<thead><tr><th class="ns">Customer</th><th class="ns">DN / MO</th><th class="ns">EDI type</th><th class="ns">First seen</th></tr></thead><tbody>`+
+    (E.missing.filter(x=>sel==="all"||x.c===sel).map(x=>`<tr><td>${esc(x.c)}</td><td><b>${esc(x.id)}</b></td><td data-noi18n>${esc(x.type)}</td><td>${esc(x.first)}</td></tr>`).join("")||`<tr><td colspan="4">${emptyState()}</td></tr>`)+`</tbody>`;
+  // error list
+  const q=($("#ediSearch").value||"").trim().toLowerCase(), st=$("#ediStatus").value;
+  const f=E.fails.filter(x=>x.k!=="Other"&&(sel==="all"||x.c===sel)&&(st==="all"||x.st===st)&&(!q||[x.c,x.id,(x.msgs||[]).map(m=>m[0]).join(" "),x.cat,x.type].join(" ").toLowerCase().includes(q))).sort((a,b)=>b.last.localeCompare(a.last));
+  const shown=f.slice(0,state.ediLimit||15);
+  $("#tblEdiFail").innerHTML=`<thead><tr><th class="ns">Customer</th><th class="ns">DN / MO</th><th class="ns">Status</th><th class="ns">Error message</th><th class="ns">First seen</th><th class="ns">Last seen</th><th class="ns num">Error lines</th></tr></thead><tbody>`+
+    (shown.map(x=>`<tr><td>${esc(x.c)}</td><td><b>${esc(x.id)}</b><div class="ll-sub" style="font-size:11px;color:var(--muted)" data-noi18n>${esc(x.type)}</div></td><td><span class="tag edi-${x.st}">${x.st==="pending"?"Pending":"Sent later"}</span>${x.why==="already generated earlier"?`<div class="ll-sub" style="font-size:11px;color:var(--muted)">already generated earlier</div>`:""}</td>
+      <td class="edi-msg"><span data-noi18n>${esc((x.msgs[0]&&x.msgs[0][0])||"(no message)")}</span>${x.patterns>1?`<div class="ll-sub" style="font-size:11px;color:var(--muted)" data-noi18n>+ ${x.patterns-1} more error line(s) for the same ${x.k}</div>`:""}<div class="ll-sub" style="font-size:11px;color:var(--accent)">${esc(x.cat)}</div></td><td>${esc(x.first)}</td><td>${esc(x.last)}</td><td class="num">${x.lines}</td></tr>`).join("")||`<tr><td colspan="7">${emptyState()}</td></tr>`)+`</tbody>`;
+  const more=$("#btnMoreEdi"); more.hidden=f.length<=(state.ediLimit||15); more.textContent=`Show more (${f.length-(state.ediLimit||15)})`;
+  more.onclick=()=>{state.ediLimit=(state.ediLimit||15)+25; renderEdi();};
+}
+/* ====================== Lesson learn ====================== */
+const LL_TYPE={blocked:"Production blocked",system:"System / monitoring down",quality:"Quality / customer data"};
+function renderLesson(){
+  const all=(window.LESSONS||[]).slice().sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
+  (window.LESSONS||[]).forEach(l=>{ if(l._m) return; const t=(window.LESSONS_TR||{})[l.id]; if(t) ["title","problem","impact","cause","action","dt"].forEach((f,k)=>{ l[f][2]=t.zh[k]; l[f][3]=t.es[k]; }); l._m=1; });
+  const vi=({en:0,vi:1,zh:2,es:3})[window.getLang?window.getLang():"vi"]||0;
+  const notStated=l=>l.min==null&&/not stated/i.test(l.dt[0]);
+  const blocked=all.filter(l=>l.type==="blocked"), stated=all.filter(l=>l.min!=null);
+  const UH=["h","h","小時","h"][vi], UM=["min","phút","分","min"][vi];
+  const fmtMin=m=>m>=60?Math.floor(m/60)+" "+UH+(m%60?" "+String(m%60).padStart(2,"0")+" "+UM:""):m+" "+UM;
+  const totalMin=stated.reduce((a,l)=>a+l.min,0);
+  const longest=stated.slice().sort((a,b)=>b.min-a.min)[0];
+  $("#llKpis").innerHTML =
+    kpiCard({label:"Lessons recorded",value:all.length,color:"var(--teal)",icon:"table",foot:`<span>${all.length?esc(all[all.length-1].date)+" → "+esc(all[0].date):"—"}</span>`})+
+    kpiCard({label:"Production blocked",value:blocked.length,color:"#D9534F",icon:"clock",foot:`<span>Line / station / reel splice stopped or blocked</span>`})+
+    kpiCard({label:"Total downtime / production impact",value:fmtMin(totalMin),color:"#D9534F",icon:"clock",foot:`<span>Sum of stated durations</span> <span data-noi18n>(${stated.length}/${all.length})</span>`})+
+    kpiCard({label:"Longest stated downtime",value:longest?fmtMin(longest.min):"—",color:"var(--gold)",icon:"clock",foot:longest?`<span data-noi18n>${esc(longest.title[vi])}</span>`:""})+
+    kpiCard({label:"Downtime not stated in file",value:all.filter(notStated).length,color:"var(--purple,#9A84D8)",icon:"table",foot:`<span>Please complete the duration in the lesson-learn file</span>`});
+  const q=($("#llSearch").value||"").trim().toLowerCase(), ty=$("#llType").value;
+  const f=all.filter(l=>(ty==="all"||l.type===ty)&&(!q||[l.id,l.line,l.owner,l.ref,l.doc,l.date,...l.title,...l.problem,...l.impact,...l.dt].join(" ").toLowerCase().includes(q)));
+  $("#llList").innerHTML=`<colgroup><col style="width:15%"><col style="width:9%"><col style="width:17%"><col style="width:19%"><col style="width:19%"><col style="width:21%"></colgroup>
+    <thead><tr><th class="ns">Lesson learn</th><th class="ns">Date</th><th class="ns">Problem statement</th><th class="ns">Impact</th><th class="ns">Root cause</th><th class="ns">Corrective action</th></tr></thead><tbody>`+
+    (f.map(l=>`<tr class="t-${l.type}">
+      <td><b data-noi18n>${esc(l.title[vi])}</b><div class="ll-sub"><span class="tag ll-${l.type}">${LL_TYPE[l.type]}</span></div><div class="ll-sub" data-noi18n>${esc(l.id)} · ${esc(l.line)}</div>${l.owner?`<div class="ll-sub" data-noi18n>${esc(l.owner)}</div>`:""}<div class="ll-sub ll-doc" data-noi18n>${esc(l.doc)}</div></td>
+      <td style="white-space:nowrap"><b>${esc(l.date)}</b>${l.dn==="report"?`<div class="ll-sub">report date</div>`:l.dn==="from"?`<div class="ll-sub">since</div>`:""}</td>
+      <td data-noi18n>${esc(l.problem[vi])}</td>
+      <td><div class="ll-down"><span class="k">Downtime / production impact</span><b data-noi18n>${esc(l.dt[vi])}</b></div><div data-noi18n>${esc(l.impact[vi])}</div></td>
+      <td data-noi18n>${esc(l.cause[vi])}</td>
+      <td data-noi18n>${esc(l.action[vi])}</td></tr>`).join("")||`<tr><td colspan="6">${emptyState()}</td></tr>`)+`</tbody>`;
+}
+function renderPilotTable(list){
+  const q=($("#pilotSearch").value||"").trim().toLowerCase();
+  const f=list.filter(g=>!q||[g.app,g.pilotApp,g.desc,g.status].join(" ").toLowerCase().includes(q)).sort((a,b)=>b.date.localeCompare(a.date));
+  const shown=f.slice(0,state.pilotLimit);
+  $("#tblPilot").innerHTML=`<thead><tr><th class="ns">Released</th><th class="ns">Application</th><th class="ns">Pilot build</th><th class="ns num">Workstations</th><th class="ns">Start</th><th class="ns">End</th><th class="ns">Status</th><th class="ns">Description</th></tr></thead><tbody>`+
+    (shown.map(g=>`<tr><td>${esc(g.date)}</td><td><b>${esc(g.app)}</b></td><td data-tip="${esc(g.pilotApp)}">${esc(g.pilotApp.length>38?g.pilotApp.slice(0,38)+"…":g.pilotApp)}</td><td class="num">${g.ws||"—"}</td>
+      <td>${esc(g.start.slice(0,10)||"—")}</td><td>${esc(g.end.slice(0,10)||"—")}</td><td><span class="tag ${tagCls(g.status)}">${esc(g.status)}</span></td>
+      <td class="wrapc" data-tip="${esc(g.desc)}">${esc(g.desc.length>60?g.desc.slice(0,60)+"…":g.desc)}</td></tr>`).join("")||`<tr><td colspan="8">${emptyState()}</td></tr>`)+`</tbody>`;
+  const more=$("#btnMorePilot"); more.hidden = f.length<=state.pilotLimit; more.textContent=`Show more (${f.length-state.pilotLimit})`;
+  more.onclick=()=>{state.pilotLimit+=20; renderPilotTable(list);};
+}
+
+/* ====================== Initialisation ====================== */
+function setTab(t){
+  state.tab=t;
+  document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===t));
+  document.querySelectorAll(".pane").forEach(p=>p.classList.toggle("active",p.id==="pane-"+t));
+  $("#chips").style.display = (t==="pilot"||t==="lesson"||t==="edi"||t==="rollout"||t==="training") ? "none" : "flex";
+  document.querySelector(".period").style.display = (t==="lesson"||t==="edi"||t==="rollout"||t==="training") ? "none" : "flex";
+  history.replaceState(null,"","#"+t);
+}
+function init(){
+  $("#title").textContent = "Team Dashboard";
+  $("#sampleBadge").hidden = !D.meta.isSample;
+  MONTH_LIST.push(...monthsOf());
+  const ms=MONTH_LIST;
+  $("#selPeriod").innerHTML = ms.slice().reverse().map(m=>`<option value="${m}">${monthLabel(m)}</option>`).join("")+
+    `<option value="all">All time</option><option value="p7">Last 7 days</option><option value="p30">Last 30 days</option><option value="p90">Last 90 days</option><option value="custom">Custom range…</option>`;
+  state.period = ms[ms.length-1] || "all"; $("#selPeriod").value = state.period;
+  $("#chips").innerHTML = `<span class="lbl">Members</span><button class="chip all" data-m="all">${I.users.replace("<svg","<svg width='15' height='15'")} Whole team</button>`+
+    D.members.map(m=>`<button class="chip" data-m="${esc(m.id)}" title="${esc(m.email||"")}"><span class="avatar" style="background:${colorOf[m.id]};width:24px;height:24px;font-size:10px">${esc(initials(m.name))}</span>${esc(m.name)}</button>`).join("");
+  document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{state.member=c.dataset.m;render();});
+  const setRange=(a,b)=>{ if(a>b)[a,b]=[b,a]; state.period=a+".."+b; $("#dFrom").value=a; $("#dTo").value=b; };
+  const syncPeriodUI=()=>{ const custom=isRange(state.period); $("#rangeBox").hidden=!custom; $("#selPeriod").value=custom?"custom":state.period; };
+  $("#selPeriod").onchange=e=>{
+    const v=e.target.value; state.pilotLimit=12;
+    if(v==="custom"){ const cur=isRange(state.period)?state.period.split(".."):[todayStr.slice(0,8)+"01",todayStr]; setRange(cur[0],cur[1]); }
+    else if(/^p\d+$/.test(v)){ const n=+v.slice(1); setRange(addDays(todayStr,-(n-1)),todayStr); }
+    else state.period=v;
+    syncPeriodUI(); render();
+  };
+  const onDate=()=>{ const a=$("#dFrom").value, b=$("#dTo").value; if(!a||!b) return; setRange(a,b); state.pilotLimit=12; render(); };
+  $("#dFrom").onchange=onDate; $("#dTo").onchange=onDate;
+  $("#prevP").onclick=()=>{ const i=MONTH_LIST.indexOf(state.period); if(i>0){ state.period=MONTH_LIST[i-1]; syncPeriodUI(); render(); } };
+  $("#nextP").onclick=()=>{ const i=MONTH_LIST.indexOf(state.period); if(i>=0&&i<MONTH_LIST.length-1){ state.period=MONTH_LIST[i+1]; syncPeriodUI(); render(); } };
+  document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+  $("#trSearch").oninput=renderTraining; $("#trType").onchange=renderTraining; $("#trGen").onchange=renderTraining;
+  $("#roSearch").oninput=renderRollout; $("#roStatus").onchange=renderRollout;
+  $("#ediSearch").oninput=()=>{state.ediLimit=15;renderEdi();}; $("#ediStatus").onchange=()=>{state.ediLimit=15;renderEdi();};
+  $("#llSearch").oninput=renderLesson; $("#llType").onchange=renderLesson;
+  $("#pilotSearch").oninput=()=>{state.pilotLimit=12;renderPilotTable(scope(state.period).pilot);};
+  $("#rmSearch").oninput=()=>{state.rmLimit=15;render();};
+  $("#rmStatus").onchange=()=>{state.rmLimit=15;render();};
+  $("#chkClosed").onchange=e=>{state.showClosed=e.target.checked;render();};
+  $("#btnPrint").onclick=()=>window.print();
+  const saved=localStorage.getItem("dash-theme"); if(saved) document.documentElement.dataset.theme=saved;
+  $("#btnTheme").onclick=()=>{const t=document.documentElement.dataset.theme==="dark"?"light":"dark"; document.documentElement.dataset.theme=t; localStorage.setItem("dash-theme",t);};
+  $("#btnCsv").onclick=()=>{
+    const head=["Member","Mail replied","Redmine issues","ITCR to do","ITCR done","Overdue"];
+    const csv=[head.map(h=>window.tr?window.tr(h):h),...(window.__rows||[]).map(r=>[r.name,r.mail,r.redmine,r.itcrOpen,r.itcrDone,r.overdue])].map(l=>l.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(",")).join("\r\n");
+    const a=document.createElement("a"); a.href=URL.createObjectURL(new Blob(["\ufeff"+csv],{type:"text/csv;charset=utf-8"})); a.download=`summary-${state.period}.csv`; a.click();
+  };
+  const tip=$("#tip");
+  document.addEventListener("mousemove",e=>{
+    const t=e.target.closest&&e.target.closest("[data-tip]");
+    if(!t){tip.classList.remove("on");return;}
+    tip.textContent=t.getAttribute("data-tip"); tip.classList.add("on");
+    tip.style.left=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8)+"px"; tip.style.top=(e.clientY+16)+"px";
+  });
+  render();
+  const h=location.hash.slice(1); setTab(["overview","members","redmine","itcr","mail","pilot","lesson","edi","rollout","training"].includes(h)?h:"overview");
+  if(window.__i18nBoot) window.__i18nBoot();
+}
+init();
+</script>
+<script src="actions.js"></script>
+</body>
+</html>
