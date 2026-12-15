@@ -2,7 +2,14 @@
 <html lang="en" data-theme="light">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#007f9f">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon-192.png">
+<link rel="apple-touch-icon" href="icon-192.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="WNC Dashboard">
 <title>WNC · Team Dashboard</title>
 <style>
   /* ===== WNC 2022 theme =====
@@ -286,6 +293,45 @@
 .itkind h3{margin:0 0 4px;font-size:15px}.itkind .sub{color:var(--muted);font-size:12px;margin-bottom:8px}.itkind .nums{display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--muted)}
 .itkind .nums b{display:block;font-size:20px;color:var(--text)}.itkind .nums b.bad{color:var(--bad)}.itkind .nums b.ok{color:var(--ok)}
 .tag.kd-data{background:rgba(0,127,159,.13);color:#007f9f}.tag.kd-dev{background:rgba(154,132,216,.2);color:#6f5bb8}.tag.kd-other{background:rgba(159,179,189,.25);color:#5d7380}
+
+  /* ===== MOBILE / TABLET OPTIMISATION (added 2026-12-14) ===== */
+  html{-webkit-text-size-adjust:100%}
+  img,svg,canvas{max-width:100%}
+  @media(max-width:900px){
+    .banner .wrap{padding-top:14px;padding-bottom:16px;gap:12px}
+    .tabs{flex-wrap:nowrap;overflow-x:auto;-webkit-overflow-scrolling:touch;scrollbar-width:none;scroll-snap-type:x proximity;margin:0 -2px}
+    .tabs::-webkit-scrollbar{display:none}
+    .tab{flex:0 0 auto;white-space:nowrap;padding:9px 12px;font-size:13px;scroll-snap-align:start}
+    .filterbar .wrap{gap:8px}
+    .chips{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;padding-bottom:4px}
+    .chips::-webkit-scrollbar{display:none}.chips>*{flex:0 0 auto}
+    .toolbar{flex-wrap:wrap;gap:8px}
+    .card{padding:14px}
+    .tbl-scroll{max-height:none;overflow-x:auto;-webkit-overflow-scrolling:touch}
+    table{max-width:100%}
+    .pane table:not(.keep){display:block;overflow-x:auto;-webkit-overflow-scrolling:touch}
+    .pane table th,.pane table td{white-space:nowrap;padding-left:8px;padding-right:8px}
+    .pane table td.wrapc,.pane table td.wrap,.pane table th.wrapc{white-space:normal;min-width:200px;max-width:280px}
+    select,input[type=text],input[type=search],input[type=date]{max-width:100%}
+    .filters{gap:6px}.filters .search{min-width:0;flex:1 1 140px}
+    .btn,.chip,.tab,select{min-height:38px}
+    h2{font-size:16px}
+    .donut-wrap{flex-wrap:wrap;justify-content:center}
+  }
+  @media(max-width:640px){
+    .kpis,.kpis3,#llKpis,#ediKpis,#roKpis,#trKpis,#itKpis,#rmKpis,#mlKpis,#pilotKpis{grid-template-columns:repeat(2,minmax(0,1fr))!important;gap:10px}
+    .kpi{padding:12px}.kpi .value{font-size:26px!important}.kpi .label{font-size:11px}
+    .itkinds{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.itkind{padding:10px 12px}.itkind .nums{gap:8px}.itkind .nums b{font-size:17px}
+    .brand{gap:10px}.brand h1{font-size:17px}.brand .sub,.brand small{font-size:11px}
+    .banner .actions,.banner .tools{width:100%;display:flex;gap:8px;flex-wrap:wrap}
+    .banner select,.banner button{flex:1 1 auto}
+    .brow{grid-template-columns:128px 1fr 32px}.brow .nm,.brow .lbl{font-size:12.5px}
+    .note,.hint{font-size:12px}
+    .footer,#footer{font-size:11px}
+    .modal,.dlg,[role=dialog]{max-width:96vw!important;width:96vw!important;max-height:92vh;overflow:auto}
+    .grid{gap:12px}
+  }
+  @media(max-width:380px){.kpis,.kpis3,#itKpis,#rmKpis{grid-template-columns:1fr!important}}
 </style>
 </head>
 <body>
@@ -1440,5 +1486,6 @@ function init(){
 init();
 </script>
 <script src="actions.js"></script>
+<script>if("serviceWorker"in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}</script>
 </body>
 </html>
