@@ -10,6 +10,10 @@
 "use strict";
 const LANGS=[["vi","Tiếng Việt"],["en","English"],["zh","繁體中文"],["es","Español (México)"]];
 const E=[
+["Customer mail loops & key issues","Chuỗi mail lặp với khách hàng & vấn đề nổi bật","客戶往返郵件串與重點議題","Hilos de correo con clientes y asuntos clave"],
+["Customer-related only","Chỉ liên quan khách hàng","僅客戶相關","Solo relacionados con clientes"],
+["Customer","Khách hàng","客戶","Cliente"],["Thread","Chuỗi mail","郵件串","Hilo"],["Mails","Số mail","郵件數","Correos"],["First","Đầu tiên","首封","Primero"],["Last","Gần nhất","最近","Último"],["Senders","Người gửi","寄件者","Remitentes"],["Last status","Trạng thái cuối","最後狀態","Último estado"],
+
 ["Data update","Cập nhật dữ liệu","資料變更（更新資料）","Actualización de datos"],
 ["New development","Phát triển mới","新開發","Desarrollo nuevo"],
 ["All requests","Tất cả yêu cầu","全部申請","Todas las solicitudes"],

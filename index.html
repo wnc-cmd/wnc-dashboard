@@ -294,7 +294,12 @@
 .itkind .nums b{display:block;font-size:20px;color:var(--text)}.itkind .nums b.bad{color:var(--bad)}.itkind .nums b.ok{color:var(--ok)}
 .tag.kd-data{background:rgba(0,127,159,.13);color:#007f9f}.tag.kd-dev{background:rgba(154,132,216,.2);color:#6f5bb8}.tag.kd-other{background:rgba(159,179,189,.25);color:#5d7380}
 
-  /* ===== MOBILE / TABLET OPTIMISATION (added 2026-12-14) ===== */
+    .loophl{display:grid;align-items:start;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px;margin:10px 0 14px}
+  .hl{border:1px solid var(--line);border-left:5px solid #9fb3bd;border-radius:12px;padding:10px 12px;background:var(--panel2)}
+  .hl.high{border-left-color:#e0524f}.hl.med{border-left-color:#e6a817}
+  .hl,.hl *{white-space:normal!important;overflow-wrap:anywhere;min-width:0}.hl .cus{font-size:11px;font-weight:800;text-transform:uppercase;letter-spacing:.4px;color:var(--accent)}
+  .hl b{display:block;margin:3px 0;font-size:13.5px;line-height:1.35}.hl p{margin:2px 0;font-size:12px;color:var(--muted)}
+/* ===== MOBILE / TABLET OPTIMISATION (added 2026-12-14) ===== */
   html{-webkit-text-size-adjust:100%}
   img,svg,canvas{max-width:100%}
   @media(max-width:900px){
@@ -604,6 +609,13 @@
         <div class="donut-wrap" id="dutyDonut"></div>
       </div>
     </div>
+      <div class="card" id="loopsCard">
+      <div class="head"><div><h2><span class="ico" id="icoLoops"></span>Customer mail loops &amp; key issues</h2>
+      <div class="hint" id="loopsHint"></div></div>
+      <label class="chk"><input type="checkbox" id="chkLoopCus" checked> Customer-related only</label></div>
+      <div id="loopHL" class="loophl"></div>
+      <div class="tbl-scroll"><table id="tblLoops"></table></div>
+    </div>
   </section>
 
   <!-- ======================= PILOT RUN ======================= -->
@@ -806,7 +818,7 @@ const I = {
   server:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="8" rx="2"/><rect x="2" y="13" width="20" height="8" rx="2"/><path d="M6 7h.01M6 17h.01"/></svg>'
 };
 [["icoTrend","trend"],["icoDonut","pie"],["icoTable","table"],["icoRm","redmine"],["icoMl","mail"],["icoIt","itcr"],["icoItList","table"],
- ["icoMx","table"],["icoRt","trend"],["icoRd","pie"],["icoRl","table"],["icoItD","pie"],["icoItS","itcr"],["icoIt3","itcr"],["icoItP","table"],["icoAct","table"],["icoAm","server"],["icoRx","table"],["icoRc","pie"],["icoDuty","mail"],["icoDuty2","pie"],["icoUn","mail"],["icoUn2","users"],["icoRo","clock"],["icoPc","pilot"],["icoCu","server"],["icoPl","table"],["icoLl","table"],["icoTr1","pie"],["icoTr2","trend"],["icoTr3","users"],["icoTr4","table"],["icoRo1","table"],["icoRo2","pie"],["icoEd1","table"],["icoEd2","pie"],["icoEd3","trend"],["icoEd4","mail"],["icoEd5","table"]].forEach(([id,k])=>{ $("#"+id).innerHTML=I[k]; });
+ ["icoMx","table"],["icoLoops","mail"],["icoRt","trend"],["icoRd","pie"],["icoRl","table"],["icoItD","pie"],["icoItS","itcr"],["icoIt3","itcr"],["icoItP","table"],["icoAct","table"],["icoAm","server"],["icoRx","table"],["icoRc","pie"],["icoDuty","mail"],["icoDuty2","pie"],["icoUn","mail"],["icoUn2","users"],["icoRo","clock"],["icoPc","pilot"],["icoCu","server"],["icoPl","table"],["icoLl","table"],["icoTr1","pie"],["icoTr2","trend"],["icoTr3","users"],["icoTr4","table"],["icoRo1","table"],["icoRo2","pie"],["icoEd1","table"],["icoEd2","pie"],["icoEd3","trend"],["icoEd4","mail"],["icoEd5","table"]].forEach(([id,k])=>{ $("#"+id).innerHTML=I[k]; });
 
 const monthsOf = () => {
   const s = new Set();
@@ -1199,6 +1211,7 @@ function renderMail(S){
     (dl.map(d=>`<tr><td>${esc(d.received)}</td><td class="wrapc" data-tip="${esc(d.subject)}">${esc(d.subject.length>70?d.subject.slice(0,70)+"…":d.subject)}</td><td>${esc(d.sender)}</td><td><span class="tag ${tagCls(d.status)}">${esc(d.status)}</span></td></tr>`).join("")||`<tr><td colspan="4">${emptyState()}</td></tr>`)+`</tbody>`;
   $("#dutyDonut").innerHTML = donut(ds,[["Replied","var(--ok)","Replied"],["Waiting Confirm","var(--warn)","Waiting confirm"],["No Reply","var(--bad)","No reply"],["No Need Reply","#9fb3bd","No need to reply"]],"replied",()=>D.duty.length?Math.round(dutyR/dutyN*100)+"%":"—");
   renderUnreplied();
+  renderLoops();
   renderRoster();
 }
 
@@ -1219,6 +1232,17 @@ const dutyPeople = ids => ids.length ? `<span class="duty-ppl">${ids.map(id=>`<s
 const waitTxt = ts => { const h=Math.max(0,(Date.now()-new Date(ts.replace(" ","T")).getTime())/36e5); return h>=24?`${Math.floor(h/24)}d ${Math.floor(h%24)}h`:`${Math.floor(h)}h`; };
 const VERDICT={OPEN:["Needs reply","Open"],UNCLEAR:["Unclear","Open"],NEW:["Not reviewed","Open"],ANSWERED:["Already answered","Done"],CLOSURE:["Closed / thanks","Done"],FYI:["FYI · no reply needed","NoNeedReply"],HANDOFF:["Handled by others","NoNeedReply"],SUPERSEDED:["Superseded by later mail","NoNeedReply"]};
 const isOwed = u => u.v==="OPEN"||u.v==="UNCLEAR"||u.v==="NEW"||!u.v;
+
+function renderLoops(){
+  const L=D.mailLoops; if(!L){$("#loopsCard").style.display="none";return;}
+  $("#loopsHint").textContent="Updated "+L.updated+" · "+L.source;
+  $("#loopHL").innerHTML=(L.highlights||[]).map(h=>`<div class="hl ${h.sev}"><span class="cus">${esc(h.cus)}</span><b>${esc(h.title)}</b><p>${esc(h.detail)}</p><p>Last: ${esc(h.last)}</p></div>`).join("");
+  const only=$("#chkLoopCus"); only.onchange=renderLoops;
+  const items=(L.items||[]).filter(x=>!only.checked||x.cus.length);
+  const stc=s=>/^Replied/.test(s)?"ok":/No Reply/.test(s)?"bad":"warn";
+  $("#tblLoops").innerHTML=`<thead><tr><th class="ns">Customer</th><th class="ns">Thread</th><th>Mails</th><th class="ns">First</th><th class="ns">Last</th><th class="ns">Senders</th><th class="ns">Last status</th></tr></thead><tbody>`+
+   (items.map(x=>`<tr><td>${x.cus.map(c=>`<span class="tag">${esc(c)}</span>`).join(" ")||"—"}</td><td class="wrapc"><b>${esc(x.subj)}</b><div style="color:var(--muted);font-size:12px">${esc(x.last_txt)}</div></td><td><b>${x.n}</b></td><td>${esc(x.first)}</td><td>${esc(x.last)}</td><td>${esc(x.from.join(", "))}</td><td><span class="tag ${stc(x.st)}">${esc(x.st)}</span></td></tr>`).join("")||`<tr><td colspan="7">${emptyState()}</td></tr>`)+`</tbody>`;
+}
 function renderUnreplied(){
   const p=state.period, mem=state.member, meta=D.unrepliedMeta||{};
   const base=UNR.filter(u=>inPeriod(u.t.slice(0,10),p)&&(mem==="all"||u.as.includes(mem))).sort((a,b)=>b.t.localeCompare(a.t));
