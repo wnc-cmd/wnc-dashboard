@@ -367,6 +367,7 @@
   <div class="wrap">
     <div class="tabs" id="tabs">
       <button class="tab active" data-tab="overview">📊 Overview</button>
+      <button class="tab" data-tab="manager" data-noi18n>🧭 Manager view</button>
       <button class="tab" data-tab="morning" data-noi18n>☀️ Morning meeting</button>
       <button class="tab" data-tab="tracking" data-noi18n>⚠ Overdue tracking</button>
       <button class="tab" data-tab="hours" data-noi18n>⏱ Handling hours</button>
@@ -757,6 +758,7 @@
   <section class="pane" id="pane-hours" data-noi18n></section>
   <section class="pane" id="pane-drill" data-noi18n></section>
   <section class="pane" id="pane-sources" data-noi18n></section>
+  <section class="pane" id="pane-manager" data-noi18n></section>
 
 
   <footer>
@@ -1510,6 +1512,7 @@ function init(){
 init();
 </script>
 <script src="actions.js"></script>
+<script src="manager.js"></script>
 <script>if("serviceWorker"in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}</script>
 </body>
 </html>
