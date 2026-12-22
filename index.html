@@ -367,7 +367,6 @@
   <div class="wrap">
     <div class="tabs" id="tabs">
       <button class="tab active" data-tab="overview">📊 Overview</button>
-      <button class="tab" data-tab="manager" data-noi18n>🧭 Manager view</button>
       <button class="tab" data-tab="morning" data-noi18n>☀️ Morning meeting</button>
       <button class="tab" data-tab="tracking" data-noi18n>⚠ Overdue tracking</button>
       <button class="tab" data-tab="hours" data-noi18n>⏱ Handling hours</button>
@@ -426,6 +425,8 @@
       </div>
       <div class="tbl-scroll"><table id="tblMembers"></table></div>
     </div>
+    <!-- 🧭 Manager view (manager.js) - merged into Overview 22/12/2026 -->
+    <div id="pane-manager" data-noi18n></div>
   </section>
 
   <!-- ======================= MEMBERS ======================= -->
@@ -758,7 +759,6 @@
   <section class="pane" id="pane-hours" data-noi18n></section>
   <section class="pane" id="pane-drill" data-noi18n></section>
   <section class="pane" id="pane-sources" data-noi18n></section>
-  <section class="pane" id="pane-manager" data-noi18n></section>
 
 
   <footer>
