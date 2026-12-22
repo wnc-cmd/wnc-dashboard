@@ -1,5 +1,5 @@
 /* Roll-out issues read from Redmine (project v2-sfcs-duty, subject contains "roll"; 2 unrelated hits with "Trolley" (#26323, #23206) removed). Read on 2026-12-14 (previous reads 2026-12-01 / 12-11 kept; new issues added, statuses refreshed). PIC = Author. */
-window.ROLLOUT={fetched:"2026-12-21",total:20,excluded:2,items:[
+window.ROLLOUT={fetched:"2026-12-22",total:20,excluded:2,items:[
 {
 "id": "32660",
 "subject": "[RollOut] Bảng Kanban tiến độ chuẩn bị trước sản xuất theo MO (MO 產前作業進度看板)",
@@ -13,10 +13,10 @@ window.ROLLOUT={fetched:"2026-12-21",total:20,excluded:2,items:[
 "id": "32614",
 "subject": "[Rollout] Check WIP bỏ qua SN pass trạm trong thời gian nghỉ ngơi",
 "author": "ThunderGao",
-"status": "In Progress",
+"status": "Closed",
 "start": "2026-12-07",
-"closed": "",
-"due": ""
+"closed": "2026-12-21 12:10",
+"due": "2026-12-21"
 },
 {
 "id": "32393",
@@ -40,10 +40,10 @@ window.ROLLOUT={fetched:"2026-12-21",total:20,excluded:2,items:[
 "id": "32163",
 "subject": "[Rollout] Logic xóa DN khi đã có dữ liệu gửi EDI_SEND_INFO",
 "author": "ThunderGao",
-"status": "In Progress",
+"status": "Closed",
 "start": "2026-11-20",
-"closed": "",
-"due": ""
+"closed": "2026-12-21 12:10",
+"due": "2026-12-21"
 },
 {
 "id": "32141",
@@ -67,19 +67,19 @@ window.ROLLOUT={fetched:"2026-12-21",total:20,excluded:2,items:[
 "id": "31886",
 "subject": "[Rollout] Chương trình MouterPicking thêm tab BOM check và button PanaCIM Substitute ở tab Excel Export",
 "author": "ThunderGao",
-"status": "In Progress",
+"status": "Closed",
 "start": "2026-11-12",
-"closed": "",
-"due": ""
+"closed": "2026-12-21 12:09",
+"due": "2026-12-21"
 },
 {
 "id": "31885",
 "subject": "[Rollout] Portal 3.0 phát hành chức năng Liên kết dữ liệu Pana Feeder theo file sample",
 "author": "ThunderGao",
-"status": "In Progress",
+"status": "Closed",
 "start": "2026-11-12",
-"closed": "",
-"due": ""
+"closed": "2026-12-21 12:09",
+"due": "2026-12-21"
 },
 {
 "id": "31465",
@@ -112,72 +112,72 @@ window.ROLLOUT={fetched:"2026-12-21",total:20,excluded:2,items:[
 "id": "31314",
 "subject": "[Rollout] Logic đồng bộ liệu khấu hao của line DIP từ BOM",
 "author": "ThunderGao",
-"status": "In Progress",
+"status": "Closed",
 "start": "2026-10-22",
-"closed": "",
-"due": ""
+"closed": "2026-12-21 12:08",
+"due": "2026-12-21"
 },
 {
 "id": "31106",
 "subject": "[Rollout] Logic nhập kho với tem có nhiều mã RLC",
 "author": "ThunderGao",
-"status": "In Progress",
+"status": "Closed",
 "start": "2026-10-16",
-"closed": "",
+"closed": "2026-12-21 12:08",
 "due": "2026-10-17"
 },
 {
 "id": "31043",
 "subject": "[Rollout] Logic đo RLC 3 lần NG thì Hold trên chương trình WhManagementSystem",
 "author": "ThunderGao",
-"status": "In Progress",
+"status": "Closed",
 "start": "2026-10-15",
-"closed": "",
-"due": ""
+"closed": "2026-12-21 12:08",
+"due": "2026-12-21"
 },
 {
 "id": "30609",
 "subject": "[Rollout] Logic tự động mở KBM bằng Backgroudagent",
 "author": "ThunderGao",
-"status": "In Progress",
+"status": "Closed",
 "start": "2026-09-24",
-"closed": "",
-"due": ""
+"closed": "2026-12-21 12:07",
+"due": "2026-12-21"
 },
 {
 "id": "30608",
 "subject": "[Rollout] Logic Repair, Scrap SMT, DIP",
 "author": "ThunderGao",
-"status": "In Progress",
+"status": "Closed",
 "start": "2026-09-24",
-"closed": "",
-"due": ""
+"closed": "2026-12-21 12:06",
+"due": "2026-12-21"
 },
 {
 "id": "30447",
 "subject": "[Rollout] Insert page convert từ Portal 2.0 lên 3.0",
 "author": "ThunderGao",
-"status": "In Progress",
+"status": "Closed",
 "start": "2026-09-21",
-"closed": "",
+"closed": "2026-12-21 12:06",
 "due": "2026-09-21"
 },
 {
 "id": "29812",
 "subject": "[Test_Rollout] Logic máy qua trạm N026U(De-Flux Control) check Qtime",
 "author": "ThunderGao",
-"status": "In Progress",
+"status": "Closed",
 "start": "2026-08-25",
-"closed": "",
-"due": ""
+"closed": "2026-12-21 12:05",
+"due": "2026-12-21"
 },
 {
 "id": "29704",
 "subject": "[Rollout_Logic] Logic chương trình SmtReflowProfileAlarm",
 "author": "ThunderGao",
-"status": "In Progress",
+"status": "Closed",
 "start": "2026-08-24",
-"closed": "",
-"due": ""
+"closed": "2026-12-21 12:05",
+"due": "2026-12-21"
 }
 ]};
