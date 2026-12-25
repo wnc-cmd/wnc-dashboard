@@ -282,6 +282,19 @@ function ddRange(){
   if(d.lvl==="day") return [d.w,addDays(d.w,6)];
   return [d.d,d.d];
 }
+function lineMonths(rows){
+  if(!rows.length) return `<div class="hint" style="padding:30px;text-align:center">${x("Nothing matches the filters")}</div>`;
+  const cnt={}; rows.forEach(r=>{ const k=r.date.slice(0,7); cnt[k]=(cnt[k]||0)+1; });
+  let [y,m]=Object.keys(cnt).sort()[0].split("-").map(Number); const [ey,em]=todayStr.slice(0,7).split("-").map(Number); const keys=[];
+  while(y<ey||(y===ey&&m<=em)){ keys.push(y+"-"+pad(m)); if(++m>12){m=1;y++;} }
+  const vals=keys.map(k=>cnt[k]||0), mx=Math.max(1,...vals), W=1000,H=270,L=40,R=16,T=26,B=40, pw=W-L-R, ph=H-T-B;
+  const px=i=>L+(keys.length>1?i/(keys.length-1)*pw:pw/2), py=v=>T+ph-(v/mx)*ph;
+  const pts=vals.map((v,i)=>px(i).toFixed(1)+","+py(v).toFixed(1));
+  const grid=[0,.25,.5,.75,1].map(f=>{ const v=Math.round(mx*f), yy=py(mx*f).toFixed(1); return `<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="var(--line)" stroke-width="1"/><text x="${L-6}" y="${(+yy+4)}" text-anchor="end" font-size="11" fill="var(--muted)">${v}</text>`; }).join("");
+  const xl=keys.map((k,i)=>`<text x="${px(i).toFixed(1)}" y="${H-14}" text-anchor="middle" font-size="11" fill="var(--muted)">${MONTHS[+k.slice(5)-1]}${k.slice(5)==="01"||i===0?" "+k.slice(2,4):""}</text>`).join("");
+  const dots=vals.map((v,i)=>`<g class="ddpt" data-a="ddmonth" data-v="${keys[i]}" style="cursor:pointer"><circle cx="${px(i).toFixed(1)}" cy="${py(v).toFixed(1)}" r="14" fill="transparent" data-tip="${esc(keys[i])}: ${v}"/><circle cx="${px(i).toFixed(1)}" cy="${py(v).toFixed(1)}" r="4.5" fill="var(--teal)" stroke="var(--panel)" stroke-width="2" pointer-events="none"/><text x="${px(i).toFixed(1)}" y="${(py(v)-10).toFixed(1)}" text-anchor="middle" font-size="11.5" font-weight="700" fill="var(--text)" pointer-events="none">${v||""}</text></g>`).join("");
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:100%;height:auto;display:block" role="img">${grid}<polygon points="${px(0).toFixed(1)},${py(0)} ${pts.join(" ")} ${px(keys.length-1).toFixed(1)},${py(0)}" fill="var(--teal)" opacity=".14"/><polyline points="${pts.join(" ")}" fill="none" stroke="var(--teal)" stroke-width="2.5" stroke-linejoin="round"/>${xl}${dots}</svg>`;
+}
 function renderDrill(){
   const d=AS.dd, M=DDM[d.metric]; const mem=state.member;
   const rows0=M.rows().filter(r=>r.date&&(mem==="all"||r.member===mem));
@@ -301,7 +314,7 @@ function renderDrill(){
   if(["week","day","items"].includes(d.lvl)) crumbs.push(`<a href="#" data-a="ddgo" data-l="week">${esc(MONTHS[+d.ym.slice(5)-1])} ${esc(d.ym.slice(0,4))}</a>`);
   if(["day","items"].includes(d.lvl)) crumbs.push(`<a href="#" data-a="ddgo" data-l="day">${x("Week")} ${esc(d.w.slice(5))} → ${esc(addDays(d.w,6).slice(5))}</a>`);
   if(d.lvl==="items") crumbs.push(`<b>${esc(d.d)}</b>`);
-  const chart=d.lvl==="items"?"":`<div class="hchart ddchart">${buckets.map(k=>{ const v=cnt[k]||0; return `<div class="hcol clk" data-a="dddeep" data-v="${esc(k)}"><div class="hv">${v||""}</div><div class="hbar" data-tip="${esc(label(k))}: ${v}"><div class="hseg" style="height:${v/max*100}%;background:var(--teal)"></div></div><div class="hl">${esc(label(k))}</div></div>`; }).join("")}</div>`;
+  const chart=d.lvl==="items"?"":d.lvl==="year"?lineMonths(rows):`<div class="hchart ddchart">${buckets.map(k=>{ const v=cnt[k]||0; return `<div class="hcol clk" data-a="dddeep" data-v="${esc(k)}"><div class="hv">${v||""}</div><div class="hbar" data-tip="${esc(label(k))}: ${v}"><div class="hseg" style="height:${v/max*100}%;background:var(--teal)"></div></div><div class="hl">${esc(label(k))}</div></div>`; }).join("")}</div>`;
   const list=rows.slice().sort((a,b)=>b.date.localeCompare(a.date)||String(b.ref).localeCompare(String(a.ref)));
   const tbl=`<div class="tbl-scroll" style="max-height:none"><table><thead><tr><th class="ns">${x("Date")}</th><th class="ns">${x("Ref")}</th><th class="ns">${x("Title")}</th><th class="ns">${x("PIC")}</th><th class="ns">${x("Status")}</th><th class="ns"></th></tr></thead><tbody>`+
    (list.slice(0,d.limit).map(r=>`<tr><td style="white-space:nowrap">${esc(r.date)}</td><td><b>${mono(r.ref)}</b></td><td class="wrapc">${esc(trunc(r.title,140))}</td><td>${r.member?`<span class="own">${avatar(r.member,nm(r.member),20)}${esc(nm(r.member))}</span>`:"—"}</td><td>${r.status?`<span class="tag ${tagCls(r.status)}">${esc(t(r.status))}</span>`:""}</td><td>${r.url?`<a class="btn sm" href="${esc(r.url)}" target="_blank" rel="noopener">${x("Open")}</a>`:""}</td></tr>`).join("")||`<tr><td colspan="6"><div class="empty">${x("No data")}</div></td></tr>`)+`</tbody></table></div>`;
@@ -309,7 +322,7 @@ function renderDrill(){
    `<span class="section-note">🔎 ${x("Drill-down: Year → Month → Week → Day → item. The member filter above applies.")}</span>
     <div class="card"><div class="toolbar"><div><h2><span class="ico">${I.trend}</span>${x(M.l)}</h2><div class="hint ddcrumb">${crumbs.join(" › ")}</div></div>
       <div style="display:flex;gap:8px;flex-wrap:wrap"><select class="search" id="ddMetric" style="min-width:200px">${Object.entries(DDM).map(([k,v])=>`<option value="${k}"${k===d.metric?" selected":""}>${x(v.l)}</option>`).join("")}</select><select class="search" id="ddStatus" title="${x("Status")}" style="min-width:170px"><option value="all">${x("All statuses")}</option>${stList.map(s=>`<option value="${esc(s)}"${s===d.st?" selected":""}>${esc(t(s))}</option>`).join("")}</select></div></div>
-      <div class="hint" style="margin-bottom:8px">${x("Total in view")}: <b>${total.toLocaleString()}</b>${d.lvl!=="items"?` · ${x("click a bar to go deeper")}`:""} · ${x("Week = Sunday → Saturday")}</div>
+      <div class="hint" style="margin-bottom:8px">${x("Total in view")}: <b>${total.toLocaleString()}</b>${d.lvl!=="items"?` · ${x("click a point or bar to go deeper")}`:""} · ${x("Week = Sunday → Saturday")}</div>
       ${chart}</div>
     <div class="card" style="margin-top:16px"><h2><span class="ico">${I.table}</span>${x("Details")} (${total.toLocaleString()})</h2><div class="hint">${x("Every row can be opened: Redmine issues link to Redmine; click a row title in the tracker for full details.")}</div>${tbl}${list.length>d.limit?`<div style="text-align:center;margin-top:10px"><button class="btn" data-a="ddmore">${x("Show more")} (${list.length-d.limit})</button></div>`:""}</div>`;
   const m=document.getElementById("ddMetric"); if(m) m.onchange=()=>{ d.metric=m.value; d.st="all"; renderDrill(); };
@@ -396,6 +409,7 @@ document.addEventListener("click",e=>{
    case"ddgo": { const l=a.dataset.l; AS.dd.lvl=l; AS.dd.limit=20; renderDrill(); break; }
    case"dddeep": { AS.dd.limit=20; window.__dd(a.dataset.v); renderDrill(); break; }
    case"ddmore": AS.dd.limit+=30; renderDrill(); break;
+   case"ddmonth": { AS.dd.limit=20; AS.dd.y=a.dataset.v.slice(0,4); AS.dd.ym=a.dataset.v; AS.dd.lvl="week"; renderDrill(); break; }
   }
 });
 document.addEventListener("change",e=>{
