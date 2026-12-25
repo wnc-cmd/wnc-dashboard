@@ -10,6 +10,20 @@
 "use strict";
 const LANGS=[["vi","Tiếng Việt"],["en","English"],["zh","繁體中文"],["es","Español (México)"]];
 const E=[
+["Type","Loại","類型","Tipo"],["All types","Tất cả loại","全部類型","Todos los tipos"],
+
+["🏭 Pilot builds — filter by period, person (who registered the build) and status","🏭 Các bản pilot — lọc theo kỳ, người (người đăng ký bản pilot) và trạng thái","🏭 Pilot 版本 — 可依期間、人員（登錄者）與狀態篩選","🏭 Versiones piloto — filtra por periodo, persona (quien registró) y estado"],
+["🚢 Roll-out issues from Redmine — filter by start date (period), PIC (member) and status","🚢 Các issue Roll-out từ Redmine — lọc theo ngày bắt đầu (kỳ), PIC (thành viên) và trạng thái","🚢 來自 Redmine 的 Roll-out 議題 — 可依開始日（期間）、PIC（成員）與狀態篩選","🚢 Issues de Roll-out de Redmine — filtra por fecha de inicio (periodo), PIC (miembro) y estado"],
+["📤 EDI sent to customers — period / person (owner) filters apply to failures (pending, causes, errors); sent-OK totals come from the log file","📤 EDI gửi cho khách hàng — bộ lọc kỳ / người (chủ sở hữu) áp dụng cho các lỗi (pending, nguyên nhân, danh sách lỗi); tổng gửi OK lấy từ file log","📤 傳送給客戶的 EDI — 期間／人員（負責人）篩選套用於失敗清單（待處理、原因、錯誤）；成功總數來自 log 檔","📤 EDI enviado a clientes — los filtros de periodo / persona (responsable) se aplican a los fallos (pendientes, causas, errores); los totales OK vienen del log"],
+["🎓 Training sessions 2026 — internal VN (hosted by Mark) vs S1 / TW training VN staff · filter by date, participant / host and type","🎓 Các buổi training 2026 — nội bộ VN (Mark chủ trì) và S1 / TW đào tạo nhân sự VN · lọc theo ngày, người tham gia / chủ trì và loại","🎓 2026 年培訓場次 — 越南內部（Mark 主持）與 S1／台灣培訓越南人員 · 可依日期、參與者／主持人與類型篩選","🎓 Sesiones de formación 2026 — interna VN (Mark) vs S1 / TW · filtra por fecha, participante / anfitrión y tipo"],
+["📚 Production-impact incidents from the lesson-learn files — filter by incident date, owner and impact type","📚 Các sự cố ảnh hưởng sản xuất từ file lesson learn — lọc theo ngày sự cố, người phụ trách và loại ảnh hưởng","📚 來自 Lesson Learn 檔案的生產影響事件 — 可依事件日期、負責人與影響類型篩選","📚 Incidentes con impacto en producción de los archivos lesson-learn — filtra por fecha, responsable y tipo de impacto"],
+
+["Status","Trạng thái","狀態","Estado"],["All statuses","Mọi trạng thái","全部狀態","Todos los estados"],["In progress (open)","Đang xử lý (chưa đóng)","處理中（未結）","En curso (abierto)"],["Closed / Resolved","Đã đóng / Đã giải quyết","已結案／已解決","Cerrado / Resuelto"],
+["Overdue","Quá hạn","逾期","Vencido"],["In Progress","Đang xử lý","處理中","En curso"],["Open","Chưa bắt đầu","待開始","Abierto"],["Waiting","Chờ người yêu cầu","等待申請人","En espera"],["Done","Hoàn thành","完成","Hecho"],
+["Reply status","Trạng thái trả lời","回覆狀態","Estado de respuesta"],["Not replied (owed)","Chưa trả lời","未回覆","Sin responder"],["Replied","Đã trả lời","已回覆","Respondido"],["Handed off","Đã chuyển người khác","已轉交","Derivado"],["No reply needed","Không cần trả lời","無須回覆","No requiere respuesta"],["All reviewed mails","Tất cả mail đã rà soát","全部已檢視郵件","Todos los correos revisados"],
+["Running","Đang chạy","執行中","En ejecución"],["Ending soon","Sắp hết hạn","即將到期","Por vencer"],["Scheduled","Đã lên lịch","已排程","Programado"],["Expired","Đã hết hạn","已到期","Vencido"],["No schedule","Chưa có lịch","無排程","Sin programar"],
+["Time and person filters are in the bar above","Bộ lọc thời gian và người ở thanh phía trên","時間與人員篩選在上方列","Los filtros de tiempo y persona están en la barra superior"],
+
 ["Customer mail loops & key issues","Chuỗi mail lặp với khách hàng & vấn đề nổi bật","客戶往返郵件串與重點議題","Hilos de correo con clientes y asuntos clave"],
 ["Customer-related only","Chỉ liên quan khách hàng","僅客戶相關","Solo relacionados con clientes"],
 ["Customer","Khách hàng","客戶","Cliente"],["Thread","Chuỗi mail","郵件串","Hilo"],["Mails","Số mail","郵件數","Correos"],["First","Đầu tiên","首封","Primero"],["Last","Gần nhất","最近","Último"],["Senders","Người gửi","寄件者","Remitentes"],["Last status","Trạng thái cuối","最後狀態","Último estado"],

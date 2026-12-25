@@ -237,6 +237,7 @@
   .search:focus{border-color:var(--accent)}
   .chk{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:var(--muted);cursor:pointer;font-weight:700}
   .chk input{width:16px;height:16px;accent-color:var(--accent)}
+  .sbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin:0 0 14px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--panel)}.sbar .lbl{font-size:11.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.3px}.sbar .sbhint{font-size:12px;color:var(--muted);margin-left:auto}
   .section-note{display:inline-flex;gap:8px;align-items:center;padding:7px 14px;border-radius:999px;background:var(--accent-soft);color:var(--accent);font-weight:700;font-size:12.5px;margin-bottom:16px}
 
   .chart svg{width:100%;height:auto;display:block}
@@ -425,8 +426,6 @@
       </div>
       <div class="tbl-scroll"><table id="tblMembers"></table></div>
     </div>
-    <!-- 🧭 Manager view (manager.js) - merged into Overview 22/12/2026 -->
-    <div id="pane-manager" data-noi18n></div>
   </section>
 
   <!-- ======================= MEMBERS ======================= -->
@@ -539,7 +538,7 @@
     <div class="card">
       <div class="toolbar">
         <div><h2><span class="ico" id="icoItList"></span>ITCR request list</h2><div class="hint" id="itcrListHint"></div></div>
-        <label class="chk"><input type="checkbox" id="chkClosed"> Include closed requests</label>
+        <span style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><select class="search sbin" data-sb="it"></select><select class="search sbin" data-sb="itType"></select><label class="chk"><input type="checkbox" id="chkClosed"> Include closed requests</label></span>
       </div>
       <div class="tbl-scroll"><table id="tblItcr"></table></div>
     </div>
@@ -555,6 +554,7 @@
         <div class="hint">Mails nobody has replied to yet. Assignment order: ① mails addressed directly (To) to team members → those members; ② mails sent to the SFCS Duty mailbox (V2SFCS.MIS) without naming anyone, or to the whole team → the people on duty when the mail arrived (Day shift 08:00–17:30 · OT 17:30–20:00 Mon–Sat · Night shift 20:00–08:00; Sunday OT hours count as Night). Thank-you / acknowledgement mails are ignored.</div>
         <div class="hint">Each flagged mail was checked inside its whole mail loop (earlier and later messages, who replied, thanks, forwards, other recipients). Only mails where the team still owes an answer are counted; the others are kept for audit — tick the box to see them with the reason.</div>
         <div class="hint" id="unHint" style="font-weight:700"></div>
+        <div style="margin:6px 0 10px"><select class="search sbin" data-sb="mail"></select></div>
         <label class="chk" style="margin-bottom:10px"><input type="checkbox" id="chkUnAll"> <span>Show mails reviewed as not needing a reply</span><span id="chkUnAllN"></span></label>
         <div class="unstats" id="unStats"></div>
         <div class="tbl-scroll"><table id="tblUnrep"></table></div>
@@ -622,7 +622,7 @@
 
   <!-- ======================= PILOT RUN ======================= -->
   <section class="pane" id="pane-pilot">
-    <span class="section-note">🏭 Department-wide figures — not affected by the member filter</span>
+    <span class="section-note">🏭 Pilot builds — filter by period, person (who registered the build) and status</span>
     <div class="grid kpis" id="pilotKpis"></div>
     <div class="grid g21">
       <div class="card chart">
@@ -640,6 +640,7 @@
       <div class="toolbar">
         <div><h2><span class="ico" id="icoPl"></span>Pilot run list</h2>
         <div class="hint">One row = one pilot build (application + pilot build name). Release date = latest of registration date and start time.</div></div>
+        <select class="search sbin" data-sb="pilot"></select>
         <input type="search" class="search" id="pilotSearch" placeholder="🔍 Search application, build, description...">
       </div>
       <div class="tbl-scroll"><table id="tblPilot"></table></div>
@@ -648,7 +649,7 @@
   </section>
 
   <section class="pane" id="pane-rollout">
-    <span class="section-note">🚢 Roll-out issues from Redmine — department-wide, not affected by the period / member filters</span>
+    <span class="section-note">🚢 Roll-out issues from Redmine — filter by start date (period), PIC (member) and status</span>
     <div class="hint" id="roSrc" style="margin-bottom:12px"></div>
     <div class="grid kpis" id="roKpis"></div>
     <div class="grid g21">
@@ -673,7 +674,7 @@
   </section>
 
   <section class="pane" id="pane-edi">
-    <span class="section-note">📤 EDI sent to customers — department-wide, not affected by the period / member filters</span>
+    <span class="section-note">📤 EDI sent to customers — period / person (owner) filters apply to failures (pending, causes, errors); sent-OK totals come from the log file</span>
     <div class="hint" id="ediSrc" style="margin-bottom:12px"></div>
     <div class="grid kpis" id="ediKpis"></div>
     <div class="grid g21">
@@ -715,7 +716,7 @@
   </section>
 
   <section class="pane" id="pane-training">
-    <span class="section-note">🎓 Training sessions 2026 — internal VN (hosted by Mark) vs S1 / TW training VN staff · not affected by the period / member filters</span>
+    <span class="section-note">🎓 Training sessions 2026 — internal VN (hosted by Mark) vs S1 / TW training VN staff · filter by date, participant / host and type</span>
     <div class="hint" id="trSrc" style="margin-bottom:12px"></div>
     <div class="grid kpis" id="trKpis"></div>
     <div class="grid g3">
@@ -739,7 +740,7 @@
   </section>
 
   <section class="pane" id="pane-lesson">
-    <span class="section-note">📚 Production-impact incidents from the lesson-learn files — not affected by the period / member filters</span>
+    <span class="section-note">📚 Production-impact incidents from the lesson-learn files — filter by incident date, owner and impact type</span>
     <div class="grid kpis" id="llKpis"></div>
     <div class="card">
       <div class="toolbar">
@@ -792,9 +793,10 @@ const dataMax = [...D.mail.map(r=>r.date),...D.pilotrun.map(r=>(r.created||"").s
 const todayStr = (()=>{ const t=ymd(new Date()); return t>dataMax?t:dataMax; })();   // never earlier than the newest data
 const PALETTE = ["#007F9F","#0775CF","#019C7C","#DFA90D","#9A84D8","#5EC7E8","#BFD05F","#D9534F","#7A8B99","#E58A3C","#2E8B57","#B565A7","#4F6D7A"];
 const colorOf = {}; D.members.forEach((m,i)=>colorOf[m.id]=PALETTE[i%PALETTE.length]);
+const memberIdOfName = n => { const k=String(n||"").toLowerCase().replace(/[^a-z]/g,""); if(!k) return ""; const m=D.members.find(m=>{ const p=m.name.toLowerCase().split(/\s+/); return p.join("")===k||p.slice().reverse().join("")===k||m.id===k; }); return m?m.id:""; };
 const nameOf = id => (D.members.find(m=>m.id===id)||{name:id}).name;
 const initials = n => n.split(/\s+/).slice(0,2).map(w=>w[0]).join("").toUpperCase();
-const state = { unrAll:false, unrLimit:12, week:null, rmLimit:15, tab:"overview", period:"", member:"all", pilotLimit:12, sortKey:"mail", sortDir:-1, showClosed:false, itKind:"all" };
+const state = { unrAll:false, unrLimit:12, week:null, rmLimit:15, tab:"overview", period:"", member:"all", pilotLimit:12, sortKey:"mail", sortDir:-1, showClosed:false, itKind:"all", fs:{rm:"all",it:"all",itType:"all",mail:"owed",pilot:"all"}, periods:{}, mainTab:"overview" };
 const MONTHS=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 const monthLabel = ym => ym==="all" ? "All time" : `${MONTHS[+ym.slice(5)-1]} ${ym.slice(0,4)}`;
 /* A period is one of:  "YYYY-MM" (month) · "all" · "YYYY-MM-DD..YYYY-MM-DD" (custom range) */
@@ -846,6 +848,7 @@ function buildPilotGroups(){
     const starts=o.rows.map(r=>r.start).filter(Boolean).sort(), ends=o.rows.map(r=>r.end).filter(Boolean).sort();
     o.start=starts[0]||""; o.end=ends[ends.length-1]||"";
     o.desc=(o.rows.find(r=>r.desc)||{}).desc||"";
+    o.byIds=[...new Set(o.rows.map(r=>memberIdOfName(r.by)).filter(Boolean))];
     const s=o.start.slice(0,10), e=o.end.slice(0,10);
     if(!s&&!e) o.status="No schedule";
     else if(s>todayStr) o.status="Scheduled";
@@ -856,6 +859,7 @@ function buildPilotGroups(){
   });
 }
 const PILOT = buildPilotGroups();
+const pilotOk = g => state.member==="all" || (g.byIds||[]).includes(state.member);
 
 /* ====================== Data scope ====================== */
 function scope(period, uptoDay){
@@ -869,7 +873,7 @@ function scope(period, uptoDay){
     mailAuto:D.mail.filter(r=>okM(r)&&inP(r.date,period)&&r.type==="auto"),
     itcr:    D.itcr.filter(r=>r.member&&okM(r)&&(inPeriod(r.created,period)||r.status!=="Done"))
                    .map(r=>({...r, _st: r.status!=="Done" && r.status!=="Waiting" && r.due && r.due<todayStr ? "Overdue" : r.status})),
-    pilot:   PILOT.filter(g=>inP(g.date,period))
+    pilot:   PILOT.filter(g=>pilotOk(g)&&inP(g.date,period))
   };
 }
 const countBy = (arr,key) => arr.reduce((o,r)=>(o[r[key]]=(o[r[key]]||0)+1,o),{});
@@ -982,8 +986,8 @@ function render(){
   const itOver = S.itcr.filter(r=>r._st==="Overdue").length;
   const itPct = S.itcr.length ? Math.round(itDone/S.itcr.length*100) : 0;
   const rmClosed = S.redmine.filter(isClosed).length;
-  const running = PILOT.filter(g=>g.status==="Running"||g.status==="Ending soon");
-  const ending  = PILOT.filter(g=>g.status==="Ending soon");
+  const running = PILOT.filter(g=>pilotOk(g)&&(g.status==="Running"||g.status==="Ending soon"));
+  const ending  = PILOT.filter(g=>pilotOk(g)&&g.status==="Ending soon");
   const rmInP = inPeriod(D.meta.redmineSnapshot||"", p);
 
   /* --- KPI --- */
@@ -1063,7 +1067,7 @@ function render(){
 
 /* ----- ITCR table ----- */
 function renderItcrTable(list){
-  let f=list.filter(r=>(state.showClosed||r.status!=="Done")&&(state.itKind==="all"||kindOf(r)===state.itKind));
+  let f=list.filter(r=>(state.showClosed||state.fs.it==="Done"||r.status!=="Done")&&(state.fs.it==="all"||r._st===state.fs.it)&&(state.fs.itType==="all"||r.type===state.fs.itType)&&(state.itKind==="all"||kindOf(r)===state.itKind));
   const order={Overdue:0,Open:1,"In Progress":2,Waiting:3,Done:4};
   f.sort((a,b)=>(order[a._st]-order[b._st])||String(a.due).localeCompare(b.due));
   $("#itcrListHint").textContent = `${f.length} request(s) shown — sorted by urgency, then expected date`;
@@ -1082,7 +1086,7 @@ function renderItcrTable(list){
 /* ----- Redmine tab ----- */
 const REDMINE_URL="https://t1redmine.wneweb.com.tw/redmine/issues/";
 function renderRedmineTab(S,p,S0,prevLabel){
-  const rm=S.redmine, closed=rm.filter(isClosed), open=rm.filter(r=>!isClosed(r));
+  const rm=S.redmine.filter(r=>state.fs.rm==="all"||(state.fs.rm==="open")===!isClosed(r)), closed=rm.filter(isClosed), open=rm.filter(r=>!isClosed(r));
   const days=new Set(rm.map(r=>r.date)).size;
   const age=r=>Math.max(0,daysBetween(r.date,todayStr));
   const oldest=open.reduce((m,r)=>Math.max(m,age(r)),0);
@@ -1100,7 +1104,7 @@ function renderRedmineTab(S,p,S0,prevLabel){
   renderRmList(rm);
 }
 function renderRmList(rm){
-  const q=($("#rmSearch").value||"").trim().toLowerCase(), st=$("#rmStatus").value;
+  const q=($("#rmSearch").value||"").trim().toLowerCase(), st=state.fs.rm;
   const f=rm.filter(r=>(st==="all"||(st==="open")===!isClosed(r))&&(!q||[r.issue,r.title,r.category,nameOf(r.member)].join(" ").toLowerCase().includes(q)))
             .sort((a,b)=>st==="closed"?b.date.localeCompare(a.date)||b.issue-a.issue:a.date.localeCompare(b.date)||a.issue-b.issue);
   const shown=f.slice(0,state.rmLimit);
@@ -1118,7 +1122,7 @@ function renderRmList(rm){
 const KIND_LBL={data:"Data update",dev:"New development",other:"Other"};
 function kindOf(r){return r.kind||"other";}
 function renderItcrTab(S,itOpen0,itOver0,itDone0,itPct0){
-  const all=S.itcr, kinds=["data","dev","other"];
+  const all=S.itcr.filter(r=>(state.fs.it==="all"||r._st===state.fs.it)&&(state.fs.itType==="all"||r.type===state.fs.itType)), kinds=["data","dev","other"];
   const cardH=(k,sub)=>{const a=all.filter(r=>kindOf(r)===k), o=a.filter(r=>r._st!=="Done"&&r._st!=="Waiting"), ov=a.filter(r=>r._st==="Overdue").length, dn=a.filter(r=>r.status==="Done").length;
     return `<button class="itkind ${state.itKind===k?"on":""}" data-kind="${k}"><h3>${k==="data"?"🗂 ":k==="dev"?"🛠 ":"📌 "}<span>${KIND_LBL[k]}</span></h3><div class="sub">${sub}</div><div class="nums"><span><b>${a.length}</b>Requests</span><span><b>${o.length}</b>To do</span><span><b class="bad">${ov}</b>Overdue</span><span><b class="ok">${dn}</b>Done</span></div></button>`;};
   $("#itKinds").innerHTML=
@@ -1248,7 +1252,8 @@ function renderLoops(){
 function renderUnreplied(){
   const p=state.period, mem=state.member, meta=D.unrepliedMeta||{};
   const base=UNR.filter(u=>inPeriod(u.t.slice(0,10),p)&&(mem==="all"||u.as.includes(mem))).sort((a,b)=>b.t.localeCompare(a.t));
-  const f=base.filter(isOwed), out=base.length-f.length, list=state.unrAll?base:f;
+  const f=base.filter(isOwed), out=base.length-f.length, ms=state.fs.mail;
+  const list=ms==="all"?base:ms==="replied"?base.filter(u=>u.v==="ANSWERED"):ms==="handoff"?base.filter(u=>u.v==="HANDOFF"):ms==="noreply"?base.filter(u=>["FYI","CLOSURE","SUPERSEDED"].includes(u.v)):f;
   const by={day:0,ot:0,night:0}; f.forEach(u=>by[u.sh]++);
   const wc=UNW.filter(w=>inPeriod(w.t.slice(0,10),p)).length;
   const oldest=f.length?f[f.length-1].t:null;
@@ -1266,7 +1271,7 @@ function renderUnreplied(){
       <td class="wrapc" data-tip="${esc(u.pre||u.subj)}">${esc(u.subj.length>70?u.subj.slice(0,70)+"…":u.subj)}${u.vw?`<div class="why" data-noi18n>${esc(u.vw)}${u.vc==="L"?" · ?":""}</div>`:""}</td><td>${dutyPeople(u.as)}</td><td><span class="tag src-${u.src==="duty?"?"dutyq":u.src}">${SRC_NAME[u.src]||""}</span></td><td><span class="tag ${vd[1]}">${vd[0]}</span></td><td class="num" style="white-space:nowrap">${owed?waitTxt(u.t):"—"}</td></tr>`;}).join("")||`<tr><td colspan="8"><div class="empty"><span class="big">🎉</span>No unreplied mails in this period</div></td></tr>`)+`</tbody>`;
   const more=$("#btnMoreUn"); more.hidden=list.length<=state.unrLimit; more.textContent=`Show more (${list.length-state.unrLimit})`;
   more.onclick=()=>{state.unrLimit+=20; renderUnreplied();};
-  $("#chkUnAll").checked=state.unrAll; $("#chkUnAllN").textContent=` (${out})`;
+  { const l=$("#chkUnAll").closest("label"); if(l) l.style.display="none"; }  $("#chkUnAll").checked=state.unrAll; $("#chkUnAllN").textContent=` (${out})`;
   $("#chkUnAll").onchange=e=>{state.unrAll=e.target.checked; state.unrLimit=12; renderUnreplied();};
   const rows=visibleMembers().map(m=>{ const mine=UNR.filter(u=>isOwed(u)&&inPeriod(u.t.slice(0,10),p)&&u.as.includes(m.id)); const c={day:0,ot:0,night:0}; mine.forEach(u=>c[u.sh]++);
     return {id:m.id,label:m.name,value:mine.length,segs:[{v:c.day,c:"var(--info)",t:"Day shift"},{v:c.ot,c:"var(--warn)",t:"OT"},{v:c.night,c:"#9A84D8",t:"Night shift"}]}; }).filter(r=>r.value>0).sort((a,b)=>b.value-a.value);
@@ -1289,7 +1294,9 @@ function renderRoster(){
 }
 
 /* ----- Pilot tab ----- */
-function renderPilot(S,B,vPl,prevLabel,S0,running,ending){
+function renderPilot(S0x,B,vPl0,prevLabel,S0,running,ending){
+  const S={...S0x,pilot:S0x.pilot.filter(g=>state.fs.pilot==="all"||g.status===state.fs.pilot)};
+  const vPl=state.fs.pilot==="all"?vPl0:B.keys.map(k=>S.pilot.filter(g=>B.fn(g.date)===k).length);
   const ws = running.reduce((a,g)=>a+g.ws,0);
   $("#pilotKpis").innerHTML =
     kpiCard({label:"Pilot builds released",value:S.pilot.length,color:"var(--c-pilot)",icon:"pilot",foot:`${delta(S.pilot.length,S0&&S0.pilot.length)}<span>${prevLabel}</span>`,extra:`<div class="spark">${spark(vPl,"var(--c-pilot)")}</div>`})+
@@ -1307,7 +1314,8 @@ function renderPilot(S,B,vPl,prevLabel,S0,running,ending){
 function renderTraining(){
   const T=window.TRAINING; if(!T) return;
   const gen=$("#trGen").checked, ty=$("#trType").value, q=($("#trSearch").value||"").trim().toLowerCase();
-  const base=T.items.filter(i=>gen||i.src==="kpi");
+  const memName=state.member==="all"?"":nameOf(state.member).toLowerCase();
+  const base=T.items.filter(i=>(gen||i.src==="kpi")&&inPeriod(i.date,state.period)&&(!memName||(i.who||[]).some(w=>w.toLowerCase()===memName)||String(i.host||"").toLowerCase().includes(memName)));
   const cnt=base.filter(i=>i.counted), vn=cnt.filter(i=>i.type==="vn"), s1=cnt.filter(i=>i.type==="s1");
   const mins=a=>a.reduce((s,i)=>s+(i.min||0),0), unk=cnt.filter(i=>i.min==null).length;
   const fh=m=>{const h=Math.floor(m/60),mm=Math.round(m%60);return h?`${h}h ${String(mm).padStart(2,"0")}m`:`${mm}m`;};
@@ -1338,7 +1346,7 @@ function renderTraining(){
 /* ====================== Roll-out ====================== */
 function renderRollout(){
   const R=window.ROLLOUT; if(!R) return;
-  const items=R.items.slice().sort((a,b)=>b.start.localeCompare(a.start)||b.id-a.id);
+  const items=R.items.filter(i=>inPeriod(i.start,state.period)&&(state.member==="all"||memberIdOfName(i.author)===state.member)).sort((a,b)=>b.start.localeCompare(a.start)||b.id-a.id);
   const done=items.filter(i=>i.status==="Closed"||i.status==="Resolved"), open=items.filter(i=>!(i.status==="Closed"||i.status==="Resolved"));
   const pct=items.length?Math.round(done.length/items.length*100):0;
   const first=items.reduce((a,i)=>i.start<a?i.start:a,"9"), last=items.reduce((a,i)=>i.start>a?i.start:a,"");
@@ -1364,8 +1372,10 @@ function renderEdi(){
   const E=window.EDI_DATA; if(!E) return;
   const nf=n=>(n||0).toLocaleString("en-US");
   const C=E.customers, sel=state.ediCust||"all";
+  const ediOwner=f=>{ const t=(window.TRACKER&&window.TRACKER.items||{})["EDI:"+f.id]; return (t&&t.owner)||"thunder"; };
+  const FAILS=E.fails.filter(f=>inPeriod((f.last||f.first||"").slice(0,10),state.period)&&(state.member==="all"||ediOwner(f)===state.member));
   const tot=k=>C.reduce((a,c)=>a+(c[k]||0),0);
-  const _pu=new Set(); const pend=E.fails.filter(f=>f.st==="pending"&&f.k!=="Other"&&!_pu.has(f.c+"|"+f.id)&&_pu.add(f.c+"|"+f.id));
+  const _pu=new Set(); const pend=FAILS.filter(f=>f.st==="pending"&&f.k!=="Other"&&!_pu.has(f.c+"|"+f.id)&&_pu.add(f.c+"|"+f.id));
   const m=E.meta;
   $("#ediSrc").textContent = `Success log: 20261201.xlsx (${m.logFrom} → ${m.logTo}, ${nf(m.logRows)} rows) · Errors: automail in Outlook (${m.mailFrom} → today, ${nf(m.mails)} mails read; earlier mails no longer exist in the mailbox)`;
   $("#ediKpis").innerHTML =
@@ -1385,7 +1395,7 @@ function renderEdi(){
     `<tr style="font-weight:800"><td>Total</td><td class="num">${nf(tot("files"))}</td><td class="num">${nf(m.dnUnique||tot("dn"))}</td><td class="num">${nf(tot("mo"))}</td><td class="num">${nf(tot("postFail"))}</td><td class="num pendv">${pend.length}</td><td></td></tr></tbody>`;
   document.querySelectorAll("#tblEdiCust tbody tr[data-c]").forEach(tr=>tr.onclick=()=>{ state.ediCust = state.ediCust===tr.dataset.c ? "all" : tr.dataset.c; state.ediLimit=15; renderEdi(); });
   // causes
-  const base=E.fails.filter(f=>f.k!=="Other"&&(sel==="all"||f.c===sel));
+  const base=FAILS.filter(f=>f.k!=="Other"&&(sel==="all"||f.c===sel));
   const cg={}; base.forEach(f=>{ const g=cg[f.cat]||(cg[f.cat]={ids:new Set(),pend:new Set(),cust:new Set()}); g.ids.add(f.id); if(f.st==="pending") g.pend.add(f.id); g.cust.add(f.c); });
   const cr=Object.entries(cg).sort((a,b)=>b[1].pend.size-a[1].pend.size||b[1].ids.size-a[1].ids.size);
   $("#tblEdiCause").innerHTML=`<thead><tr><th class="ns">Cause</th><th class="ns num">DN / MO</th><th class="ns num">Pending</th><th class="ns">Customers</th></tr></thead><tbody>`+
@@ -1398,7 +1408,7 @@ function renderEdi(){
     (E.missing.filter(x=>sel==="all"||x.c===sel).map(x=>`<tr><td>${esc(x.c)}</td><td><b>${esc(x.id)}</b></td><td data-noi18n>${esc(x.type)}</td><td>${esc(x.first)}</td></tr>`).join("")||`<tr><td colspan="4">${emptyState()}</td></tr>`)+`</tbody>`;
   // error list
   const q=($("#ediSearch").value||"").trim().toLowerCase(), st=$("#ediStatus").value;
-  const f=E.fails.filter(x=>x.k!=="Other"&&(sel==="all"||x.c===sel)&&(st==="all"||x.st===st)&&(!q||[x.c,x.id,(x.msgs||[]).map(m=>m[0]).join(" "),x.cat,x.type].join(" ").toLowerCase().includes(q))).sort((a,b)=>b.last.localeCompare(a.last));
+  const f=FAILS.filter(x=>x.k!=="Other"&&(sel==="all"||x.c===sel)&&(st==="all"||x.st===st)&&(!q||[x.c,x.id,(x.msgs||[]).map(m=>m[0]).join(" "),x.cat,x.type].join(" ").toLowerCase().includes(q))).sort((a,b)=>b.last.localeCompare(a.last));
   const shown=f.slice(0,state.ediLimit||15);
   $("#tblEdiFail").innerHTML=`<thead><tr><th class="ns">Customer</th><th class="ns">DN / MO</th><th class="ns">Status</th><th class="ns">Error message</th><th class="ns">First seen</th><th class="ns">Last seen</th><th class="ns num">Error lines</th></tr></thead><tbody>`+
     (shown.map(x=>`<tr><td>${esc(x.c)}</td><td><b>${esc(x.id)}</b><div class="ll-sub" style="font-size:11px;color:var(--muted)" data-noi18n>${esc(x.type)}</div></td><td><span class="tag edi-${x.st}">${x.st==="pending"?"Pending":"Sent later"}</span>${x.why==="already generated earlier"?`<div class="ll-sub" style="font-size:11px;color:var(--muted)">already generated earlier</div>`:""}</td>
@@ -1409,7 +1419,7 @@ function renderEdi(){
 /* ====================== Lesson learn ====================== */
 const LL_TYPE={blocked:"Production blocked",system:"System / monitoring down",quality:"Quality / customer data"};
 function renderLesson(){
-  const all=(window.LESSONS||[]).slice().sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
+  const all=(window.LESSONS||[]).filter(l=>inPeriod(l.date,state.period)&&(state.member==="all"||memberIdOfName(l.owner)===state.member)).sort((a,b)=>b.date.localeCompare(a.date)||b.id.localeCompare(a.id));
   (window.LESSONS||[]).forEach(l=>{ if(l._m) return; const t=(window.LESSONS_TR||{})[l.id]; if(t) ["title","problem","impact","cause","action","dt"].forEach((f,k)=>{ l[f][2]=t.zh[k]; l[f][3]=t.es[k]; }); l._m=1; });
   const vi=({en:0,vi:1,zh:2,es:3})[window.getLang?window.getLang():"vi"]||0;
   const notStated=l=>l.min==null&&/not stated/i.test(l.dt[0]);
@@ -1450,13 +1460,42 @@ function renderPilotTable(list){
 
 /* ====================== Initialisation ====================== */
 function setTab(t){
+  const ALLDEF=["rollout","edi","training","lesson"];
+  if(state.tab!==t){ state.periods[state.tab]=state.period;
+    state.period = state.periods[t] || (ALLDEF.includes(t) ? "all" : (state.periods.__main||state.period));
+    if(!ALLDEF.includes(t)) state.periods.__main=state.period;
+    if(window.__syncPeriod) window.__syncPeriod(); }
   state.tab=t;
   document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("active",b.dataset.tab===t));
   document.querySelectorAll(".pane").forEach(p=>p.classList.toggle("active",p.id==="pane-"+t));
-  $("#chips").style.display = (t==="pilot"||t==="lesson"||t==="edi"||t==="rollout"||t==="training") ? "none" : "flex";
-  document.querySelector(".period").style.display = (t==="lesson"||t==="edi"||t==="rollout"||t==="training") ? "none" : "flex";
+  $("#chips").style.display = "flex";
+  document.querySelector(".period").style.display = "flex";
+  if(window.__renderSB) window.__renderSB();
+  render();
   history.replaceState(null,"","#"+t);
 }
+
+/* ====================== Per-tab status filter bar (time + person come from the global bar above) ====================== */
+const SB_OPTS={
+ rm:["Status",()=>[["all","All statuses"],["open","In progress (open)"],["closed","Closed / Resolved"]]],
+ it:["Status",()=>[["all","All statuses"],["Overdue","Overdue"],["In Progress","In Progress"],["Open","Open"],["Waiting","Waiting"],["Done","Done"]]],
+ itType:["Type",()=>[["all","All types"],...[...new Set(D.itcr.map(r=>r.type).filter(Boolean))].sort().map(t=>[t,t])]],
+ mail:["Reply status",()=>[["owed","Not replied (owed)"],["replied","Replied"],["handoff","Handed off"],["noreply","No reply needed"],["all","All reviewed mails"]]],
+ pilot:["Status",()=>[["all","All statuses"],["Running","Running"],["Ending soon","Ending soon"],["Scheduled","Scheduled"],["Expired","Expired"],["No schedule","No schedule"]]]
+};
+const SB_TABS={redmine:["rm"],itcr:["it","itType"],mail:["mail"],pilot:["pilot"]};
+function renderSB(){
+  const T=window.tr?window.tr:(x=>x);
+  const selHtml=k=>{ const [lab,fn]=SB_OPTS[k]; return `<select class="search" data-sb="${k}" title="${esc(T(lab))}">${fn().map(o=>`<option value="${esc(o[0])}"${state.fs[k]===o[0]?" selected":""}>${esc(T(o[1]))}</option>`).join("")}</select>`; };
+  Object.entries(SB_TABS).forEach(([tab,keys])=>{
+    const pane=document.getElementById("pane-"+tab); if(!pane) return; let el=pane.querySelector(":scope > .sbar");
+    if(!el){ el=document.createElement("div"); el.className="sbar"; pane.insertBefore(el,pane.firstChild); }
+    el.innerHTML=keys.map(k=>`<span class="lbl">${esc(T(SB_OPTS[k][0]))}</span>${selHtml(k)}`).join("")+`<span class="sbhint">${esc(T("Time and person filters are in the bar above"))}</span>`;
+  });
+  document.querySelectorAll("select.sbin[data-sb]").forEach(el=>{ el.outerHTML=selHtml(el.dataset.sb).replace('class="search"','class="search sbin"'); });
+}
+window.__renderSB=renderSB;
+document.addEventListener("change",e=>{ const k=e.target&&e.target.dataset&&e.target.dataset.sb; if(!k) return; state.fs[k]=e.target.value; renderSB(); state.rmLimit=15; state.unrLimit=12; state.pilotLimit=12; render(); });
 function init(){
   $("#title").textContent = "Team Dashboard";
   $("#sampleBadge").hidden = !D.meta.isSample;
@@ -1470,6 +1509,7 @@ function init(){
   document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{state.member=c.dataset.m;render();});
   const setRange=(a,b)=>{ if(a>b)[a,b]=[b,a]; state.period=a+".."+b; $("#dFrom").value=a; $("#dTo").value=b; };
   const syncPeriodUI=()=>{ const custom=isRange(state.period); $("#rangeBox").hidden=!custom; $("#selPeriod").value=custom?"custom":state.period; };
+  window.__syncPeriod=syncPeriodUI;
   $("#selPeriod").onchange=e=>{
     const v=e.target.value; state.pilotLimit=12;
     if(v==="custom"){ const cur=isRange(state.period)?state.period.split(".."):[todayStr.slice(0,8)+"01",todayStr]; setRange(cur[0],cur[1]); }
@@ -1505,14 +1545,16 @@ function init(){
     tip.textContent=t.getAttribute("data-tip"); tip.classList.add("on");
     tip.style.left=Math.min(e.clientX+14,innerWidth-tip.offsetWidth-8)+"px"; tip.style.top=(e.clientY+16)+"px";
   });
-  render();
+  { const rs=$("#rmStatus"); if(rs) rs.style.display="none"; }
+  renderSB(); render();
   const h=location.hash.slice(1); setTab(["overview","members","redmine","itcr","mail","pilot","lesson","edi","rollout","training"].includes(h)?h:"overview");
   if(window.__i18nBoot) window.__i18nBoot();
+  renderSB();
+  if(window.setLang&&!window.__sbLang){ window.__sbLang=1; const _sl=window.setLang; window.setLang=function(){ const r=_sl.apply(this,arguments); renderSB(); return r; }; document.getElementById("selLang")&&document.getElementById("selLang").addEventListener("change",()=>setTimeout(renderSB,0)); }
 }
 init();
 </script>
 <script src="actions.js"></script>
-<script src="manager.js"></script>
 <script>if("serviceWorker"in navigator&&location.protocol==="https:"){navigator.serviceWorker.register("sw.js").catch(()=>{})}</script>
 </body>
 </html>

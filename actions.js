@@ -284,7 +284,9 @@ function ddRange(){
 }
 function renderDrill(){
   const d=AS.dd, M=DDM[d.metric]; const mem=state.member;
-  let rows=M.rows().filter(r=>r.date&&(mem==="all"||r.member===mem));
+  const rows0=M.rows().filter(r=>r.date&&(mem==="all"||r.member===mem));
+  const stList=[...new Set(rows0.map(r=>r.status).filter(Boolean))].sort(); if(d.st&&d.st!=="all"&&!stList.includes(d.st)) d.st="all";
+  let rows=rows0.filter(r=>!d.st||d.st==="all"||r.status===d.st);
   let buckets=[],keyOf,label,deeper;
   const all=rows;
   if(d.lvl==="year"){ const ys=[...new Set(rows.map(r=>r.date.slice(0,4)))].sort(); buckets=ys; keyOf=r=>r.date.slice(0,4); label=k=>k; deeper=k=>{ d.lvl="month"; d.y=k; }; }
@@ -306,11 +308,12 @@ function renderDrill(){
   $("#pane-drill").innerHTML=
    `<span class="section-note">🔎 ${x("Drill-down: Year → Month → Week → Day → item. The member filter above applies.")}</span>
     <div class="card"><div class="toolbar"><div><h2><span class="ico">${I.trend}</span>${x(M.l)}</h2><div class="hint ddcrumb">${crumbs.join(" › ")}</div></div>
-      <div style="display:flex;gap:8px;flex-wrap:wrap"><select class="search" id="ddMetric" style="min-width:200px">${Object.entries(DDM).map(([k,v])=>`<option value="${k}"${k===d.metric?" selected":""}>${x(v.l)}</option>`).join("")}</select></div></div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap"><select class="search" id="ddMetric" style="min-width:200px">${Object.entries(DDM).map(([k,v])=>`<option value="${k}"${k===d.metric?" selected":""}>${x(v.l)}</option>`).join("")}</select><select class="search" id="ddStatus" title="${x("Status")}" style="min-width:170px"><option value="all">${x("All statuses")}</option>${stList.map(s=>`<option value="${esc(s)}"${s===d.st?" selected":""}>${esc(t(s))}</option>`).join("")}</select></div></div>
       <div class="hint" style="margin-bottom:8px">${x("Total in view")}: <b>${total.toLocaleString()}</b>${d.lvl!=="items"?` · ${x("click a bar to go deeper")}`:""} · ${x("Week = Sunday → Saturday")}</div>
       ${chart}</div>
     <div class="card" style="margin-top:16px"><h2><span class="ico">${I.table}</span>${x("Details")} (${total.toLocaleString()})</h2><div class="hint">${x("Every row can be opened: Redmine issues link to Redmine; click a row title in the tracker for full details.")}</div>${tbl}${list.length>d.limit?`<div style="text-align:center;margin-top:10px"><button class="btn" data-a="ddmore">${x("Show more")} (${list.length-d.limit})</button></div>`:""}</div>`;
-  const m=document.getElementById("ddMetric"); if(m) m.onchange=()=>{ d.metric=m.value; renderDrill(); };
+  const m=document.getElementById("ddMetric"); if(m) m.onchange=()=>{ d.metric=m.value; d.st="all"; renderDrill(); };
+  const ds=document.getElementById("ddStatus"); if(ds) ds.onchange=()=>{ d.st=ds.value; d.limit=20; renderDrill(); };
   window.__dd=deeper;
 }
 
