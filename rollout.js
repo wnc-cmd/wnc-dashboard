@@ -1,5 +1,14 @@
 /* Roll-out issues read from Redmine (project v2-sfcs-duty, subject contains "roll"; 2 unrelated hits with "Trolley" (#26323, #23206) removed). Read on 2026-12-14 (previous reads 2026-12-01 / 12-11 kept; new issues added, statuses refreshed). PIC = Author. */
-window.ROLLOUT={fetched:"2026-12-22",total:20,excluded:2,items:[
+window.ROLLOUT={fetched:"2026-12-25",total:21,excluded:2,items:[
+{
+"id": "32979",
+"subject": "[RollOut] Check BOT-side components at TOP station-Task #32627",
+"author": "liLee",
+"status": "In Progress",
+"start": "2026-12-21",
+"closed": "",
+"due": "2026-12-21"
+},
 {
 "id": "32660",
 "subject": "[RollOut] Bảng Kanban tiến độ chuẩn bị trước sản xuất theo MO (MO 產前作業進度看板)",
