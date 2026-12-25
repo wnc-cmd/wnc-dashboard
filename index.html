@@ -548,34 +548,24 @@
   <section class="pane" id="pane-mail">
     <div class="note" id="mailNote"></div>
     <div class="grid kpis" id="mailKpis"></div>
-    <div class="grid g21">
+    <div class="grid" style="grid-template-columns:1fr">
       <div class="card">
         <h2><span class="ico" id="icoUn"></span>Mails waiting for a reply</h2>
         <div class="hint">Mails nobody has replied to yet. Assignment order: ① mails addressed directly (To) to team members → those members; ② mails sent to the SFCS Duty mailbox (V2SFCS.MIS) without naming anyone, or to the whole team → the people on duty when the mail arrived (Day shift 08:00–17:30 · OT 17:30–20:00 Mon–Sat · Night shift 20:00–08:00; Sunday OT hours count as Night). Thank-you / acknowledgement mails are ignored.</div>
         <div class="hint">Each flagged mail was checked inside its whole mail loop (earlier and later messages, who replied, thanks, forwards, other recipients). Only mails where the team still owes an answer are counted; the others are kept for audit — tick the box to see them with the reason.</div>
         <div class="hint" id="unHint" style="font-weight:700"></div>
-        <div style="margin:6px 0 10px"><select class="search sbin" data-sb="mail"></select></div>
         <label class="chk" style="margin-bottom:10px"><input type="checkbox" id="chkUnAll"> <span>Show mails reviewed as not needing a reply</span><span id="chkUnAllN"></span></label>
         <div class="unstats" id="unStats"></div>
         <div class="tbl-scroll"><table id="tblUnrep"></table></div>
         <div style="margin-top:12px;text-align:center"><button class="btn" id="btnMoreUn" hidden>Show more</button></div>
         <div class="hint" style="margin-top:12px">Recipients (To / Cc) were read from the Outlook mailbox. Mails that exist only in the shared Duty mailbox and not in Ben’s mailbox have unknown recipients, so they are assigned to the people on duty (marked “recipients unknown”).</div>
       </div>
-      <div class="card">
-        <h2><span class="ico" id="icoUn2"></span>Unreplied mails</h2>
-        <div class="hint" id="unBarsHint"></div>
-        <div class="bars" id="barsUnrep"></div>
-        <div class="legend">
-          <span><i class="dot" style="background:var(--info)"></i>Day shift</span>
-          <span><i class="dot" style="background:var(--warn)"></i>OT</span>
-          <span><i class="dot" style="background:#9A84D8"></i>Night shift</span>
-        </div>
-      </div>
     </div>
     <div class="card" style="margin-bottom:16px">
       <div class="toolbar">
         <div><h2><span class="ico" id="icoRo"></span>Duty roster</h2><div class="hint">Source: DUTYMEMBER(2025_2026).xlsx — a week runs Sunday → Saturday</div></div>
-        <select class="search" id="selWeek" style="min-width:250px"></select>
+        <span style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><select class="search sbin" data-sb="mail" style="min-width:200px"></select>
+        <select class="search" id="selWeek" style="min-width:250px"></select></span>
       </div>
       <div class="onduty" id="onDuty"></div>
       <div class="tbl-scroll"><table id="tblRoster"></table></div>
@@ -822,7 +812,7 @@ const I = {
   server:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="8" rx="2"/><rect x="2" y="13" width="20" height="8" rx="2"/><path d="M6 7h.01M6 17h.01"/></svg>'
 };
 [["icoTrend","trend"],["icoDonut","pie"],["icoTable","table"],["icoRm","redmine"],["icoMl","mail"],["icoIt","itcr"],["icoItList","table"],
- ["icoMx","table"],["icoLoops","mail"],["icoRt","trend"],["icoRd","pie"],["icoRl","table"],["icoItD","pie"],["icoItS","itcr"],["icoIt3","itcr"],["icoItP","table"],["icoAct","table"],["icoAm","server"],["icoRx","table"],["icoRc","pie"],["icoDuty","mail"],["icoDuty2","pie"],["icoUn","mail"],["icoUn2","users"],["icoRo","clock"],["icoPc","pilot"],["icoCu","server"],["icoPl","table"],["icoLl","table"],["icoTr1","pie"],["icoTr2","trend"],["icoTr3","users"],["icoTr4","table"],["icoRo1","table"],["icoRo2","pie"],["icoEd1","table"],["icoEd2","pie"],["icoEd3","trend"],["icoEd4","mail"],["icoEd5","table"]].forEach(([id,k])=>{ $("#"+id).innerHTML=I[k]; });
+ ["icoMx","table"],["icoLoops","mail"],["icoRt","trend"],["icoRd","pie"],["icoRl","table"],["icoItD","pie"],["icoItS","itcr"],["icoIt3","itcr"],["icoItP","table"],["icoAct","table"],["icoAm","server"],["icoRx","table"],["icoRc","pie"],["icoDuty","mail"],["icoDuty2","pie"],["icoUn","mail"],["icoRo","clock"],["icoPc","pilot"],["icoCu","server"],["icoPl","table"],["icoLl","table"],["icoTr1","pie"],["icoTr2","trend"],["icoTr3","users"],["icoTr4","table"],["icoRo1","table"],["icoRo2","pie"],["icoEd1","table"],["icoEd2","pie"],["icoEd3","trend"],["icoEd4","mail"],["icoEd5","table"]].forEach(([id,k])=>{ $("#"+id).innerHTML=I[k]; });
 
 const monthsOf = () => {
   const s = new Set();
@@ -1275,8 +1265,7 @@ function renderUnreplied(){
   $("#chkUnAll").onchange=e=>{state.unrAll=e.target.checked; state.unrLimit=12; renderUnreplied();};
   const rows=visibleMembers().map(m=>{ const mine=UNR.filter(u=>isOwed(u)&&inPeriod(u.t.slice(0,10),p)&&u.as.includes(m.id)); const c={day:0,ot:0,night:0}; mine.forEach(u=>c[u.sh]++);
     return {id:m.id,label:m.name,value:mine.length,segs:[{v:c.day,c:"var(--info)",t:"Day shift"},{v:c.ot,c:"var(--warn)",t:"OT"},{v:c.night,c:"#9A84D8",t:"Night shift"}]}; }).filter(r=>r.value>0).sort((a,b)=>b.value-a.value);
-  $("#unBarsHint").textContent = periodLabel(p);
-  $("#barsUnrep").innerHTML = hbars(rows,{ranked:true});
+  if($("#barsUnrep")){ $("#unBarsHint").textContent = periodLabel(p); $("#barsUnrep").innerHTML = hbars(rows,{ranked:true}); }
 }
 function renderRoster(){
   const nowW=weekNoOf(todayStr), keys=Object.keys(ROSTER).map(Number).sort((a,b)=>a-b).filter(k=>k>=weekNoOf((D.meta.mailFrom||"2026-06-01"))&&k<=nowW+2);
@@ -1483,7 +1472,7 @@ const SB_OPTS={
  mail:["Reply status",()=>[["owed","Not replied (owed)"],["replied","Replied"],["handoff","Handed off"],["noreply","No reply needed"],["all","All reviewed mails"]]],
  pilot:["Status",()=>[["all","All statuses"],["Running","Running"],["Ending soon","Ending soon"],["Scheduled","Scheduled"],["Expired","Expired"],["No schedule","No schedule"]]]
 };
-const SB_TABS={redmine:["rm"],itcr:["it","itType"],mail:["mail"],pilot:["pilot"]};
+const SB_TABS={redmine:["rm"],itcr:["it","itType"],pilot:["pilot"]};
 function renderSB(){
   const T=window.tr?window.tr:(x=>x);
   const selHtml=k=>{ const [lab,fn]=SB_OPTS[k]; return `<select class="search" data-sb="${k}" title="${esc(T(lab))}">${fn().map(o=>`<option value="${esc(o[0])}"${state.fs[k]===o[0]?" selected":""}>${esc(T(o[1]))}</option>`).join("")}</select>`; };
