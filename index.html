@@ -490,7 +490,7 @@
       <div class="toolbar">
         <div><h2><span class="ico" id="icoRl"></span>Issue list</h2><div class="hint" id="rmListHint"></div></div>
         <div style="display:flex;gap:8px;flex-wrap:wrap">
-          <select class="search" id="rmStatus" style="min-width:150px"><option value="open">Open only (In Progress)</option><option value="closed">Closed only</option><option value="all">All issues</option></select>
+          <select class="search sbin" data-sb="rm" style="min-width:170px"></select><select id="rmStatus" hidden><option value="all">All</option></select>
           <input type="search" class="search" id="rmSearch" placeholder="🔍 Search #, subject, category...">
         </div>
       </div>
@@ -1472,7 +1472,7 @@ const SB_OPTS={
  mail:["Reply status",()=>[["owed","Not replied (owed)"],["replied","Replied"],["handoff","Handed off"],["noreply","No reply needed"],["all","All reviewed mails"]]],
  pilot:["Status",()=>[["all","All statuses"],["Running","Running"],["Ending soon","Ending soon"],["Scheduled","Scheduled"],["Expired","Expired"],["No schedule","No schedule"]]]
 };
-const SB_TABS={redmine:["rm"],itcr:["it","itType"],pilot:["pilot"]};
+const SB_TABS={itcr:["it","itType"],pilot:["pilot"]};
 function renderSB(){
   const T=window.tr?window.tr:(x=>x);
   const selHtml=k=>{ const [lab,fn]=SB_OPTS[k]; return `<select class="search" data-sb="${k}" title="${esc(T(lab))}">${fn().map(o=>`<option value="${esc(o[0])}"${state.fs[k]===o[0]?" selected":""}>${esc(T(o[1]))}</option>`).join("")}</select>`; };
