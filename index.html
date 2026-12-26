@@ -561,15 +561,6 @@
         <div class="hint" style="margin-top:12px">Recipients (To / Cc) were read from the Outlook mailbox. Mails that exist only in the shared Duty mailbox and not in Ben’s mailbox have unknown recipients, so they are assigned to the people on duty (marked “recipients unknown”).</div>
       </div>
     </div>
-    <div class="card" style="margin-bottom:16px">
-      <div class="toolbar">
-        <div><h2><span class="ico" id="icoRo"></span>Duty roster</h2><div class="hint">Source: DUTYMEMBER(2025_2026).xlsx — a week runs Sunday → Saturday</div></div>
-        <span style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><select class="search sbin" data-sb="mail" style="min-width:200px"></select>
-        <select class="search" id="selWeek" style="min-width:250px"></select></span>
-      </div>
-      <div class="onduty" id="onDuty"></div>
-      <div class="tbl-scroll"><table id="tblRoster"></table></div>
-    </div>
     <div class="grid g21">
       <div class="card">
         <h2><span class="ico" id="icoAct"></span>Mail activity by member</h2>
@@ -583,6 +574,15 @@
       </div>
     </div>
     <div class="card" style="margin-bottom:16px">
+      <div class="toolbar">
+        <div><h2><span class="ico" id="icoRo"></span>Duty roster</h2><div class="hint">Source: DUTYMEMBER(2025_2026).xlsx — a week runs Sunday → Saturday</div></div>
+        <span style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><select class="search sbin" data-sb="mail" style="min-width:200px"></select>
+        <select class="search" id="selWeek" style="min-width:250px"></select></span>
+      </div>
+      <div class="onduty" id="onDuty"></div>
+      <div class="tbl-scroll"><table id="tblRoster"></table></div>
+    </div>
+    <div class="card" id="mxCard" style="margin-bottom:16px;display:none">
       <div class="toolbar">
         <div><h2><span class="ico" id="icoMx"></span>Replies per member per month</h2>
         <div class="hint">All months since the start date (not affected by the period filter). Darker = more replies.</div></div>
