@@ -589,17 +589,13 @@
       </div>
       <div class="tbl-scroll"><table id="tblMatrix"></table></div>
     </div>
-    <div class="grid g21">
+    <div class="grid" style="grid-template-columns:1fr">
       <div class="card">
         <h2><span class="ico" id="icoDuty"></span>SFCS Duty mailbox — 24h reply tracking</h2>
         <div class="hint" id="dutyHint"></div>
         <div class="tbl-scroll"><table id="tblDuty"></table></div>
       </div>
-      <div class="card">
-        <h2><span class="ico" id="icoDuty2"></span>Duty mailbox status</h2>
-        <div class="hint">Snapshot from DailyReport.xlsx</div>
-        <div class="donut-wrap" id="dutyDonut"></div>
-      </div>
+    </div>
     </div>
       <div class="card" id="loopsCard">
       <div class="head"><div><h2><span class="ico" id="icoLoops"></span>Customer mail loops &amp; key issues</h2>
@@ -774,7 +770,8 @@
 <script>
 /* ====================== Utilities ====================== */
 const D = window.DASHBOARD_DATA || {meta:{},members:[],redmine:[],mail:[],itcr:[],pilotrun:[],duty:[]};
-D.duty = D.duty || [];
+D.duty = (D.duty || []).filter(d=>!/eflow_cloud/i.test((d.email||"")+" "+(d.sender||"")));
+D.unreplied = (D.unreplied||[]).filter(u=>!/eflow_cloud/i.test(u.from||""));
 const $ = s => document.querySelector(s);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const pad = n => String(n).padStart(2,"0");
@@ -812,7 +809,7 @@ const I = {
   server:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="8" rx="2"/><rect x="2" y="13" width="20" height="8" rx="2"/><path d="M6 7h.01M6 17h.01"/></svg>'
 };
 [["icoTrend","trend"],["icoDonut","pie"],["icoTable","table"],["icoRm","redmine"],["icoMl","mail"],["icoIt","itcr"],["icoItList","table"],
- ["icoMx","table"],["icoLoops","mail"],["icoRt","trend"],["icoRd","pie"],["icoRl","table"],["icoItD","pie"],["icoItS","itcr"],["icoIt3","itcr"],["icoItP","table"],["icoAct","table"],["icoAm","server"],["icoRx","table"],["icoRc","pie"],["icoDuty","mail"],["icoDuty2","pie"],["icoUn","mail"],["icoRo","clock"],["icoPc","pilot"],["icoCu","server"],["icoPl","table"],["icoLl","table"],["icoTr1","pie"],["icoTr2","trend"],["icoTr3","users"],["icoTr4","table"],["icoRo1","table"],["icoRo2","pie"],["icoEd1","table"],["icoEd2","pie"],["icoEd3","trend"],["icoEd4","mail"],["icoEd5","table"]].forEach(([id,k])=>{ $("#"+id).innerHTML=I[k]; });
+ ["icoMx","table"],["icoLoops","mail"],["icoRt","trend"],["icoRd","pie"],["icoRl","table"],["icoItD","pie"],["icoItS","itcr"],["icoIt3","itcr"],["icoItP","table"],["icoAct","table"],["icoAm","server"],["icoRx","table"],["icoRc","pie"],["icoDuty","mail"],["icoUn","mail"],["icoRo","clock"],["icoPc","pilot"],["icoCu","server"],["icoPl","table"],["icoLl","table"],["icoTr1","pie"],["icoTr2","trend"],["icoTr3","users"],["icoTr4","table"],["icoRo1","table"],["icoRo2","pie"],["icoEd1","table"],["icoEd2","pie"],["icoEd3","trend"],["icoEd4","mail"],["icoEd5","table"]].forEach(([id,k])=>{ $("#"+id).innerHTML=I[k]; });
 
 const monthsOf = () => {
   const s = new Set();
@@ -1205,7 +1202,7 @@ function renderMail(S){
   const dl=[...D.duty].sort((a,b)=>(ord[a.status]-ord[b.status])||String(b.received).localeCompare(a.received));
   $("#tblDuty").innerHTML = `<thead><tr><th class="ns">Received</th><th class="ns">Subject</th><th class="ns">Sender</th><th class="ns">Status</th></tr></thead><tbody>`+
     (dl.map(d=>`<tr><td>${esc(d.received)}</td><td class="wrapc" data-tip="${esc(d.subject)}">${esc(d.subject.length>70?d.subject.slice(0,70)+"…":d.subject)}</td><td>${esc(d.sender)}</td><td><span class="tag ${tagCls(d.status)}">${esc(d.status)}</span></td></tr>`).join("")||`<tr><td colspan="4">${emptyState()}</td></tr>`)+`</tbody>`;
-  $("#dutyDonut").innerHTML = donut(ds,[["Replied","var(--ok)","Replied"],["Waiting Confirm","var(--warn)","Waiting confirm"],["No Reply","var(--bad)","No reply"],["No Need Reply","#9fb3bd","No need to reply"]],"replied",()=>D.duty.length?Math.round(dutyR/dutyN*100)+"%":"—");
+  if($("#dutyDonut")) $("#dutyDonut").innerHTML = donut(ds,[["Replied","var(--ok)","Replied"],["Waiting Confirm","var(--warn)","Waiting confirm"],["No Reply","var(--bad)","No reply"],["No Need Reply","#9fb3bd","No need to reply"]],"replied",()=>D.duty.length?Math.round(dutyR/dutyN*100)+"%":"—");
   renderUnreplied();
   renderLoops();
   renderRoster();
