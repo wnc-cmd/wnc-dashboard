@@ -548,9 +548,17 @@
   <section class="pane" id="pane-mail">
     <div class="note" id="mailNote"></div>
     <div class="grid kpis" id="mailKpis"></div>
+    <div class="card" style="margin-bottom:16px">
+      <div class="toolbar">
+        <div><h2><span class="ico" id="icoRo"></span>Duty roster</h2><div class="hint">Source: DUTYMEMBER(2025_2026).xlsx — a week runs Sunday → Saturday</div></div>
+        <span style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><select class="search" id="selWeek" style="min-width:250px"></select></span>
+      </div>
+      <div class="onduty" id="onDuty"></div>
+      <div class="tbl-scroll"><table id="tblRoster"></table></div>
+    </div>
     <div class="grid" style="grid-template-columns:1fr">
       <div class="card">
-        <h2><span class="ico" id="icoUn"></span>Mails waiting for a reply</h2>
+        <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap"><h2><span class="ico" id="icoUn"></span>Mails waiting for a reply</h2><select class="search sbin" data-sb="mail" style="min-width:200px"></select></div>
         <div class="hint">Mails nobody has replied to yet. Assignment order: ① mails addressed directly (To) to team members → those members; ② mails sent to the SFCS Duty mailbox (V2SFCS.MIS) without naming anyone, or to the whole team → the people on duty when the mail arrived (Day shift 08:00–17:30 · OT 17:30–20:00 Mon–Sat · Night shift 20:00–08:00; Sunday OT hours count as Night). Thank-you / acknowledgement mails are ignored.</div>
         <div class="hint">Each flagged mail was checked inside its whole mail loop (earlier and later messages, who replied, thanks, forwards, other recipients). Only mails where the team still owes an answer are counted; the others are kept for audit — tick the box to see them with the reason.</div>
         <div class="hint" id="unHint" style="font-weight:700"></div>
@@ -572,15 +580,6 @@
         <div class="hint">Mails about automail issues handled with other units — selected period</div>
         <div class="bars" id="barsAuto"></div>
       </div>
-    </div>
-    <div class="card" style="margin-bottom:16px">
-      <div class="toolbar">
-        <div><h2><span class="ico" id="icoRo"></span>Duty roster</h2><div class="hint">Source: DUTYMEMBER(2025_2026).xlsx — a week runs Sunday → Saturday</div></div>
-        <span style="display:flex;gap:8px;flex-wrap:wrap;align-items:center"><select class="search sbin" data-sb="mail" style="min-width:200px"></select>
-        <select class="search" id="selWeek" style="min-width:250px"></select></span>
-      </div>
-      <div class="onduty" id="onDuty"></div>
-      <div class="tbl-scroll"><table id="tblRoster"></table></div>
     </div>
     <div class="card" id="mxCard" style="margin-bottom:16px;display:none">
       <div class="toolbar">
@@ -1266,7 +1265,7 @@ function renderUnreplied(){
 }
 function renderRoster(){
   const nowW=weekNoOf(todayStr), keys=Object.keys(ROSTER).map(Number).sort((a,b)=>a-b).filter(k=>k>=weekNoOf((D.meta.mailFrom||"2026-06-01"))&&k<=nowW+2);
-  if(state.week==null) state.week=nowW;
+  if(state.week==null) state.week=ROSTER[nowW]?nowW:(Object.keys(ROSTER).map(Number).filter(k=>k<=nowW).sort((x,y)=>y-x)[0]||nowW);
   const sel=$("#selWeek");
   sel.innerHTML=keys.slice().reverse().map(k=>`<option value="${k}">Week ${k} · ${ROSTER[k].s} → ${addDays(ROSTER[k].s,6)}</option>`).join("");
   sel.value=String(state.week); sel.onchange=()=>{state.week=+sel.value; renderRoster();};
